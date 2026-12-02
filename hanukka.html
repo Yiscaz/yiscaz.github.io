@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מסע גיבורי החנוכה</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+    <!-- Lucide Icons (Global) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Animations usually provided by tailwind-animate */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideInRight { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes bounceSlow { 0%, 100% { transform: translateY(-5%); } 50% { transform: translateY(5%); } }
+
+        .animate-in { animation-duration: 0.5s; animation-fill-mode: both; }
+        .fade-in { animation-name: fadeIn; }
+        .zoom-in { animation-name: zoomIn; }
+        .slide-in-from-right { animation-name: slideInRight; }
+        .animate-bounce-slow { animation: bounceSlow 3s infinite; }
+        
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        const Lucide = ({ icon, size = 24, className }) => {
+            const ref = useRef(null);
+            const name = ICON_MAP[icon] || 'circle';
+            useEffect(() => {
+                const el = ref.current;
+                if (!el) return;
+                el.innerHTML = '<i data-lucide="' + name + '"></i>';
+                try {
+                    lucide.createIcons({ attrs: { width: size, height: size } });
+                } catch (e) {}
+            }, [name, size]);
+            
+            return <span ref={ref} className={className} style={{ width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}></span>;
+        };
+
+        const ICON_MAP = {
+                Shield: 'shield', Heart: 'heart', Scroll: 'scroll', RefreshCw: 'refresh-cw',
+                BookOpen: 'book-open', Clock: 'clock', CheckCircle: 'check-circle',
+                AlertTriangle: 'alert-triangle', Play: 'play', ChevronLeft: 'chevron-left',
+                ChevronRight: 'chevron-right', Sword: 'sword', Crown: 'crown',
+                Timer: 'timer', Trophy: 'trophy', Frown: 'frown', Music: 'music', Zap: 'zap'
+        };
+
+        // --- נתונים לשלב הלימוד ---
+        const LEARNING_SLIDES = [
+            { title: "המפגש עם יוון", year: "332 לפנה״ס", text: "אלכסנדר מוקדון כובש את יהודה. בהתחלה היחסים טובים, אך התרבות היוונית חודרת לאט.", icon: "🏛️" },
+            { title: "הגזירות הקשות", year: "167 לפנה״ס", text: "אנטיוכוס גוזר גזירות: אסור לשמור שבת, ברית מילה ותורה. המקדש מחולל.", icon: "📜" },
+            { title: "המרד פורץ", year: "167 לפנה״ס", text: "במודיעין, מתתיהו קורא 'מי לה' אלי!' והמרד מתחיל.", icon: "🔥" },
+            { title: "קרב אמאוס", year: "165 לפנה״ס", text: "ניצחון טקטי מבריק של המכבים מול צבא עדיף.", icon: "🌙" },
+            { title: "טיהור המקדש", year: "164 לפנה״ס", text: "שחרור ירושלים, טיהור המקדש ונס פך השמן.", icon: "🕎" },
+            { title: "קרב בית זכריה", year: "162 לפנה״ס", text: "הקרב מול הפילים. אלעזר החורני מקריב את חייו.", icon: "🐘" },
+            { title: "נפילת יהודה", year: "160 לפנה״ס", text: "יהודה המכבי נופל בקרב אלעשה. אחיו ממשיכים את דרכו.", icon: "💔" },
+            { title: "עצמאות מדינית", year: "140 לפנה״ס", text: "שמעון התרסי מבסס שלטון יהודי עצמאי.", icon: "👑" }
+        ];
+
+        const TIMELINE_EVENTS = LEARNING_SLIDES.map((slide, index) => ({
+            id: index + 1,
+            title: slide.title,
+            description: slide.text,
+            year: slide.year,
+            icon: slide.icon
+        }));
+
+        // --- נתונים למשחק השיר ---
+        const SONG_LYRICS = [
+            "מעוז", "צור", "ישועתי", "לך", "נאה", "לשבח", 
+            "תיכון", "בית", "תפילתי", "ושם", "תודה", "נזבח",
+            "לעת", "תכין", "מטבח", "מצר", "המנבח", 
+            "אז", "אגמור", "בשיר", "מזמור", "חנוכת", "המזבח",
+            "יוונים", "נקבצו", "עלי", "אזי", "בימי", "חשמנים",
+            "ופרצו", "חומות", "מגדלי", "וטימאו", "כל", "השמנים",
+            "ומנותר", "קנקנים", "נעשה", "נס", "לשושנים",
+            "בני", "בינה", "ימי", "שמונה", "קבעו", "שיר", "ורננים"
+        ];
+
+        const DISTRACTORS = ["חנוכה", "סביבון", "נס", "גדול", "היה", "פה", "מכבי", "יוונים", "כד", "שמן", "אור", "שמחה", "לביבה", "סופגניה", "יהודה", "אנטיוכוס", "מתתיהו", "גיבור", "לפיד", "חושך", "גירשנו"];
+
+        // --- נתונים לשלב הדילמות ---
+        const STORY_NODES = {
+            intro: {
+                id: 'intro',
+                text: "הוכחתם ידע בהיסטוריה. כעת, היכנסו לנעליו של שמעון, לוחם חשמונאי. החורף מתקרב, האספקה דלה וההחלטות קשות.",
+                choices: [{ text: "אני מוכן", nextId: 'dilemma_supplies', stats: {} }]
+            },
+            dilemma_supplies: {
+                id: 'dilemma_supplies',
+                title: "1. הפשיטה על הכפרים",
+                text: "הלוחמים רעבים. לידכם כפר יהודי שמשתף פעולה עם היוונים מפחד. האם לקחת מהם אוכל בכוח?",
+                image: "🌾",
+                dilemmaType: "הישרדות מול מוסר",
+                choices: [
+                    { text: "לקחת בכוח. הצבא חייב לאכול.", nextId: 'branch_force', stats: { bravery: 1, faith: -1, survival: 2 } },
+                    { text: "לא לקחת. הם אחים שלנו.", nextId: 'branch_mercy', stats: { bravery: 0, faith: 2, survival: -1 } }
+                ]
+            },
+            branch_force: {
+                id: 'branch_force',
+                text: "הלוחמים שבעים, אך הכפריים שונאים אתכם עכשיו.",
+                consequence: "השפעה: כוח פיזי רב, תמיכה עממית נמוכה.",
+                choices: [{ text: "המשך", nextId: 'dilemma_traitor', stats: {} }]
+            },
+            branch_mercy: {
+                id: 'branch_mercy',
+                text: "הלוחמים רעבים, אך זקן הכפר הביא לכם תרומה בסתר כי ריחמתם עליהם.",
+                consequence: "השפעה: מורל גבוה, חולשה פיזית.",
+                choices: [{ text: "המשך", nextId: 'dilemma_tax', stats: {} }]
+            },
+            dilemma_traitor: {
+                id: 'dilemma_traitor',
+                title: "2. הבוגד",
+                text: "תפסתם נער יהודי מעביר מידע ליוונים. הוא בוכה ומתחנן שהכריחו אותו.",
+                image: "⛓️",
+                dilemmaType: "דין מול רחמים",
+                choices: [
+                    { text: "להוציא להורג. למען יראו וייראו.", nextId: 'res_traitor_kill', stats: { bravery: 1, faith: -1, survival: 2 } },
+                    { text: "לחוס עליו. יהודי לא הורג יהודי.", nextId: 'res_traitor_save', stats: { bravery: -1, faith: 2, survival: 0 } }
+                ]
+            },
+            res_traitor_kill: { id: 'res_traitor_kill', text: "הוא הוצא להורג. המשמעת חזקה, אך הלב כבד.", consequence: "הרתעה גבוהה, מצפון מעיק.", choices: [{ text: "המשך", nextId: 'dilemma_food', stats: {} }] },
+            res_traitor_save: { id: 'res_traitor_save', text: "הוא נשאר בחיים ומסר מידע על היוונים בתמורה.", consequence: "מידע מודיעיני, פגיעה בסמכות.", choices: [{ text: "המשך", nextId: 'dilemma_food', stats: {} }] },
+            
+            dilemma_tax: {
+                id: 'dilemma_tax',
+                title: "2. מימון המרד",
+                text: "סוחרים עשירים מסרבים לתרום. האם להחרים רכוש?",
+                image: "💰",
+                dilemmaType: "פרט מול כלל",
+                choices: [
+                    { text: "להחרים. המלחמה עולה כסף.", nextId: 'res_tax_force', stats: { bravery: 1, faith: -1, survival: 2 } },
+                    { text: "לבקש בלבד. ה' יעזור.", nextId: 'res_tax_beg', stats: { bravery: -1, faith: 2, survival: -1 } }
+                ]
+            },
+            res_tax_force: { id: 'res_tax_force', text: "יש ציוד חדש, אך העם כועס.", consequence: "ציוד טוב, שנאה.", choices: [{ text: "המשך", nextId: 'dilemma_food', stats: {} }] },
+            res_tax_beg: { id: 'res_tax_beg', text: "הציוד מיושן, אך העם אתכם.", consequence: "ציוד גרוע, אהבת העם.", choices: [{ text: "המשך", nextId: 'dilemma_food', stats: {} }] },
+
+            dilemma_food: {
+                id: 'dilemma_food',
+                title: "3. אוכל טמא",
+                text: "אין אוכל כשר. מצאתם רק בשר חזיר ויין נסך. הלוחמים גוועים.",
+                image: "🍖",
+                dilemmaType: "פיקוח נפש",
+                choices: [
+                    { text: "לאכול. צריך כוח.", nextId: 'res_food_eat', stats: { survival: 3, faith: -2 } },
+                    { text: "לצום. ננצח ברוח.", nextId: 'res_food_fast', stats: { survival: -2, faith: 3 } }
+                ]
+            },
+            res_food_eat: { id: 'res_food_eat', text: "אכלו ושרדו.", consequence: "הישרדות פיזית, פגיעה רוחנית.", choices: [{ text: "המשך", nextId: 'dilemma_decoy', stats: {} }] },
+            res_food_fast: { id: 'res_food_fast', text: "צמו ונחלשו, אך הרוח התחזקה.", consequence: "חולשה פיזית, התעלות רוחנית.", choices: [{ text: "המשך", nextId: 'dilemma_decoy', stats: {} }] },
+
+            dilemma_decoy: {
+                id: 'dilemma_decoy',
+                title: "4. הפיתיון החי",
+                text: "יהודה מציע לשלוח יחידת מתאבדים למשוך את היוונים למלכודת.",
+                image: "🎯",
+                dilemmaType: "הקרבת מעטים למען רבים",
+                choices: [
+                    { text: "לשלוח. זה הכרחי לניצחון.", nextId: 'res_decoy_yes', stats: { bravery: 1, survival: 1 } },
+                    { text: "לסרב. לא מקריבים אחים.", nextId: 'res_decoy_no', stats: { faith: 1, survival: -1 } }
+                ]
+            },
+            res_decoy_yes: { id: 'res_decoy_yes', text: "המלכודת עבדה, אך המחיר היה כבד.", consequence: "ניצחון טקטי, אבל כבד.", choices: [{ text: "המשך", nextId: 'dilemma_truce', stats: {} }] },
+            res_decoy_no: { id: 'res_decoy_no', text: "מצאתם דרך עוקפת ומסוכנת, כולם שרדו.", consequence: "סיכון גבוה, מצפון נקי.", choices: [{ text: "המשך", nextId: 'dilemma_truce', stats: {} }] },
+
+            dilemma_truce: {
+                id: 'dilemma_truce',
+                title: "5. הצעת השלום",
+                text: "שליח יווני מציע: שמרו מצוות, אך שלמו מיסים והכהן הגדול ימונה על ידינו.",
+                image: "📜",
+                dilemmaType: "שלום חלקי מול עצמאות",
+                choices: [
+                    { text: "להסכים. די למלחמות.", nextId: 'res_truce_yes', stats: { survival: 2, faith: -1, bravery: -1 } },
+                    { text: "לסרב. אין קדושה בלי חירות.", nextId: 'res_truce_no', stats: { faith: 2, bravery: 2, survival: -1 } }
+                ]
+            },
+            res_truce_yes: { id: 'res_truce_yes', text: "היה שקט לשנה, ואז הגזירות חזרו.", consequence: "שקט זמני מתעתע.", choices: [{ text: "לדילמה האחרונה", nextId: 'dilemma_final_battle', stats: {} }] },
+            res_truce_no: { id: 'res_truce_no', text: "הקרבות התחדשו בעוצמה.", consequence: "מלחמה טוטאלית.", choices: [{ text: "לדילמה האחרונה", nextId: 'dilemma_final_battle', stats: {} }] },
+
+            dilemma_final_battle: {
+                id: 'dilemma_final_battle',
+                title: "6. הקרב על המקדש",
+                text: "הגעתם לירושלים. האויב מתבצר. האם לתקוף חזיתית במחיר דמים, או לצור ולהרעיב אותם?",
+                image: "⚔️",
+                dilemmaType: "הכרעה מהירה מול מצור מוסרי",
+                choices: [
+                    { text: "תקיפה חזיתית. לשחרר את המקדש מיד.", nextId: 'end_storm', stats: { bravery: 2, survival: -1 } },
+                    { text: "מצור. נמנע שפיכות דמים מיותרת.", nextId: 'end_siege', stats: { faith: 1, survival: 1 } }
+                ]
+            },
+            end_storm: { id: 'end_storm', text: "הסתערתם וניצחתם. המקדש בידכם!", consequence: "ניצחון הירואי.", choices: [{ text: "סיום פרק ב'", nextId: 'end_chapter_2', stats: {} }] },
+            end_siege: { id: 'end_siege', text: "המצור הצליח, היוונים נכנעו.", consequence: "ניצחון חכם.", choices: [{ text: "סיום פרק ב'", nextId: 'end_chapter_2', stats: {} }] },
+
+            end_chapter_2: {
+                id: 'end_chapter_2',
+                title: "סיום שלב הדילמות",
+                text: "הצלחתם לשרוד ולהוביל את העם. כעת נחשוף איזה סוג של מנהיג הייתם.",
+                isEnd: true,
+                choices: []
+            }
+        };
+
+        function HanukkahFullJourney() {
+            const [phase, setPhase] = useState('welcome');
+            const [slideIndex, setSlideIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            
+            // Timeline Game
+            const [timelineOrder, setTimelineOrder] = useState([]);
+            const [timelinePool, setTimelinePool] = useState([]);
+            const [timelineFeedback, setTimelineFeedback] = useState(null);
+            const [timeLeft, setTimeLeft] = useState(90);
+            const [timelineActive, setTimelineActive] = useState(false);
+
+            // Adventure
+            const [sceneId, setSceneId] = useState('intro');
+            const [stats, setStats] = useState({ bravery: 0, faith: 0, survival: 0 });
+
+            // Song Game
+            const [songWords, setSongWords] = useState([]);
+            const [songTargetIndex, setSongTargetIndex] = useState(0);
+            const [songLives, setSongLives] = useState(3);
+            const [scoreBeforeSong, setScoreBeforeSong] = useState(0);
+            const [songGameActive, setSongGameActive] = useState(false);
+            const [songFeedback, setSongFeedback] = useState(null);
+
+            // Init
+            useEffect(() => {
+                if (phase === 'welcome') {
+                    setTimelinePool([...TIMELINE_EVENTS].sort(() => Math.random() - 0.5));
+                    setScore(0);
+                    setTimeLeft(90);
+                    setStats({ bravery: 0, faith: 0, survival: 0 });
+                    setSongTargetIndex(0);
+                    setSongLives(3);
+                    setSongWords([]);
+                    setTimelineOrder([]);
+                    setTimelineFeedback(null);
+                    setSlideIndex(0);
+                    setSceneId('intro');
+                    setSongFeedback(null);
+                }
+                if (phase === 'timeline') setTimelineActive(true);
+                if (phase === 'song_game') setSongGameActive(true);
+            }, [phase]);
+
+            // Timeline Timer
+            useEffect(() => {
+                let interval = null;
+                if (timelineActive && timeLeft > 0 && phase === 'timeline') {
+                    interval = setInterval(() => setTimeLeft(t => t - 1), 1000);
+                } else if (timeLeft === 0 && timelineActive) {
+                    setTimelineActive(false);
+                    setPhase('timeline_end');
+                }
+                return () => clearInterval(interval);
+            }, [timelineActive, timeLeft, phase]);
+
+            // Song Game Loop
+            useEffect(() => {
+                let gameLoop;
+                let spawnLoop;
+
+                if (songGameActive && phase === 'song_game') {
+                    gameLoop = setInterval(() => {
+                        setSongWords(currentWords => {
+                            const nextWords = currentWords
+                                .map(w => ({ ...w, y: w.y + w.speed }))
+                                .filter(w => w.y < 100); 
+                            return nextWords;
+                        });
+                    }, 50);
+
+                    spawnLoop = setInterval(() => {
+                        setSongWords(currentWords => {
+                            if (currentWords.length > 7) return currentWords; 
+
+                            const id = Math.random().toString(36).substr(2, 9);
+                            const x = Math.random() * 80 + 10;
+                            
+                            const targetWord = SONG_LYRICS[songTargetIndex];
+                            const isTargetOnScreen = currentWords.some(w => w.text === targetWord);
+                            const shouldSpawnTarget = !isTargetOnScreen || Math.random() > 0.6;
+
+                            let text, isTarget;
+                            if (shouldSpawnTarget && songTargetIndex < SONG_LYRICS.length) {
+                                text = targetWord;
+                                isTarget = true;
+                            } else {
+                                text = DISTRACTORS[Math.floor(Math.random() * DISTRACTORS.length)];
+                                isTarget = false;
+                            }
+                            
+                            let baseSpeed = 0.3;
+                            if (songTargetIndex > 11) baseSpeed = 0.5;
+                            if (songTargetIndex >= 23) baseSpeed = 0.8;
+                            if (songTargetIndex >= 35) baseSpeed = 1.2;
+
+                            return [...currentWords, { 
+                                id, 
+                                text, 
+                                x, 
+                                y: -10, 
+                                speed: baseSpeed + (Math.random() * 0.2), 
+                                isTarget 
+                            }];
+                        });
+                    }, 800);
+                }
+
+                return () => {
+                    clearInterval(gameLoop);
+                    clearInterval(spawnLoop);
+                };
+            }, [songGameActive, phase, songTargetIndex]);
+
+            // Handlers
+            const handleEventClick = (event) => {
+                if (!timelineActive) return;
+                const correctIndex = timelineOrder.length;
+                if (event.id === TIMELINE_EVENTS[correctIndex].id) {
+                    const newOrder = [...timelineOrder, event];
+                    setTimelineOrder(newOrder);
+                    setTimelinePool(pool => pool.filter(e => e.id !== event.id));
+                    setScore(s => s + 100);
+                    setTimelineFeedback({ type: 'success', text: 'נכון! (+100)' });
+                    if (newOrder.length === TIMELINE_EVENTS.length) {
+                        setTimelineActive(false);
+                        setScore(s => s + timeLeft * 10);
+                        setTimeout(() => setPhase('transition_1'), 1500);
+                    }
+                } else {
+                    setScore(s => Math.max(0, s - 20));
+                    setTimelineFeedback({ type: 'error', text: 'טעות! (-20)' });
+                }
+                setTimeout(() => setTimelineFeedback(null), 1000);
+            };
+
+            const handleStoryChoice = (choice) => {
+                if (choice.stats) {
+                    setStats(prev => ({
+                        bravery: prev.bravery + (choice.stats.bravery || 0),
+                        faith: prev.faith + (choice.stats.faith || 0),
+                        survival: prev.survival + (choice.stats.survival || 0),
+                    }));
+                }
+                setSceneId(choice.nextId);
+                if (STORY_NODES[choice.nextId]?.isEnd) {
+                    setTimeout(() => setPhase('phase_2_summary'), 3000);
+                }
+            };
+
+            const handleWordClick = (word) => {
+                if (!songGameActive) return;
+                const currentTarget = SONG_LYRICS[songTargetIndex];
+                if (word.text === currentTarget) {
+                    const next = songTargetIndex + 1;
+                    setSongTargetIndex(next);
+                    setSongWords(words => words.filter(w => w.id !== word.id && w.text !== currentTarget));
+                    setScore(s => s + 50);
+                    setSongFeedback({ type: 'success', text: 'מעולה!' });
+                    if (next >= SONG_LYRICS.length) {
+                        setSongGameActive(false);
+                        setScore(s => s + 1000);
+                        setTimeout(() => setPhase('song_end'), 1000);
+                    }
+                } else {
+                    const newLives = songLives - 1;
+                    setSongLives(newLives);
+                    setSongWords(words => words.filter(w => w.id !== word.id));
+                    setSongFeedback({ type: 'error', text: 'טעות!' });
+                    if (newLives <= 0) {
+                        setSongGameActive(false);
+                        setTimeout(() => setPhase('song_fail'), 800);
+                    }
+                }
+                setTimeout(() => setSongFeedback(null), 800);
+            };
+
+            // Renderers
+            const renderWelcome = () => (
+                <div className="text-center bg-white p-10 rounded-3xl shadow-xl max-w-2xl animate-in fade-in zoom-in mx-auto mt-10">
+                    <div className="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center mx-auto shadow-xl mb-6">
+                        <Lucide icon="Scroll" className="text-white" size={48} />
+                    </div>
+                    <h1 className="text-4xl font-bold text-blue-900 mb-4">מסע גיבורי החנוכה</h1>
+                    <p className="text-lg text-gray-600 mb-8">
+                        שלושה שלבים מחכים לכם:<br/>
+                        1. <b>היסטוריה:</b> סדרו את האירועים בזמן.<br/>
+                        2. <b>דילמות:</b> קבלו 6 החלטות גורליות.<br/>
+                        3. <b>שירה:</b> אתגר מוזיקלי בקצב עולה!
+                    </p>
+                    <button onClick={() => setPhase('learning')} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-12 rounded-full text-xl shadow-lg transition transform hover:scale-105">
+                        יציאה לדרך
+                    </button>
+                </div>
+            );
+
+            const renderTimelineGame = () => (
+                <div className="w-full max-w-6xl h-[90vh] flex flex-col mx-auto mt-4">
+                    <div className="bg-white p-4 rounded-xl shadow-sm border border-blue-100 flex justify-between items-center mb-4">
+                        <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2"><Lucide icon="Clock" /> שלב 1: ציר הזמן</h2>
+                        <div className="flex gap-4">
+                            <div className="bg-yellow-50 px-4 py-1 rounded-lg border border-yellow-200 text-yellow-800 font-bold">⭐ {score}</div>
+                            <div className={`${timeLeft < 20 ? 'text-red-600 animate-pulse' : 'text-blue-600'} font-bold text-xl`}>⏱️ {timeLeft}</div>
+                        </div>
+                    </div>
+                    <div className="flex-1 grid md:grid-cols-2 gap-6 min-h-0 overflow-hidden">
+                        <div className="bg-white rounded-2xl border-2 border-blue-100 overflow-y-auto p-4 custom-scrollbar">
+                            <div className="space-y-4">
+                                {timelineOrder.map((e, i) => (
+                                    <div key={i} className="flex gap-4 items-center bg-blue-50 p-3 rounded-lg animate-in slide-in-from-right">
+                                        <span className="text-2xl">{e.icon}</span>
+                                        <div><div className="font-bold text-blue-900">{e.year}</div><div>{e.title}</div></div>
+                                    </div>
+                                ))}
+                                {timelineOrder.length < TIMELINE_EVENTS.length && <div className="border-2 border-dashed border-gray-300 h-20 rounded-lg flex items-center justify-center text-gray-400">הבא בתור...</div>}
+                            </div>
+                        </div>
+                        <div className="bg-gray-50 rounded-2xl p-4 overflow-y-auto custom-scrollbar">
+                            {timelineFeedback && <div className={`text-center font-bold mb-2 ${timelineFeedback.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>{timelineFeedback.text}</div>}
+                            <div className="grid grid-cols-1 gap-3">
+                                {timelinePool.map(e => (
+                                    <button key={e.id} onClick={() => handleEventClick(e)} className="bg-white p-3 rounded-xl shadow-sm hover:shadow-md border flex items-center gap-3 text-right">
+                                        <span className="text-2xl grayscale">{e.icon}</span>
+                                        <span className="font-bold text-gray-700">{e.title}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderTransition = (title, text, nextPhase, iconName, IconColorClass) => (
+                <div className="text-center bg-white p-12 rounded-[2rem] shadow-2xl max-w-lg border-4 border-amber-100 animate-in zoom-in mx-auto mt-10">
+                    <div className="mb-6 flex justify-center"><Lucide icon={iconName} className={IconColorClass} size={60} /></div>
+                    <h2 className="text-4xl font-bold text-gray-800 mb-2">{title}</h2>
+                    <div className="text-xl text-amber-600 font-black mb-6">ניקוד: {score}</div>
+                    <p className="text-lg text-gray-600 mb-8">{text}</p>
+                    <button onClick={() => setPhase(nextPhase)} className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-10 rounded-2xl shadow-lg transition transform hover:scale-105 flex items-center gap-2 mx-auto">
+                        <Lucide icon="Play" size={24} /> המשך
+                    </button>
+                </div>
+            );
+
+            const renderPhase2Summary = () => (
+                <div className="bg-white p-10 rounded-3xl shadow-2xl max-w-2xl w-full text-center animate-in zoom-in mx-auto mt-10">
+                    <div className="mb-6 flex justify-center"><Lucide icon="CheckCircle" className="text-green-500" size={60} /></div>
+                    <h2 className="text-4xl font-bold text-gray-800 mb-2">סיימתם את שלב הדילמות!</h2>
+                    <p className="text-lg text-gray-600 mb-8">הנה פרופיל המנהיגות שגיבשתם במהלך המסע:</p>
+
+                    <div className="grid grid-cols-3 gap-6 mb-10">
+                        <div className="bg-amber-50 p-6 rounded-2xl border border-amber-100">
+                            <div className="flex justify-center mb-3"><Lucide icon="Shield" className="text-amber-600" size={32} /></div>
+                            <div className="font-bold text-3xl text-gray-800">{stats.bravery}</div>
+                            <div className="text-sm text-gray-500 font-medium">אומץ</div>
+                        </div>
+                        <div className="bg-red-50 p-6 rounded-2xl border border-red-100">
+                            <div className="flex justify-center mb-3"><Lucide icon="Heart" className="text-red-600" size={32} /></div>
+                            <div className="font-bold text-3xl text-gray-800">{stats.faith}</div>
+                            <div className="text-sm text-gray-500 font-medium">אמונה</div>
+                        </div>
+                        <div className="bg-green-50 p-6 rounded-2xl border border-green-100">
+                            <div className="flex justify-center mb-3"><Lucide icon="AlertTriangle" className="text-green-600" size={32} /></div>
+                            <div className="font-bold text-3xl text-gray-800">{stats.survival}</div>
+                            <div className="text-sm text-gray-500 font-medium">הישרדות</div>
+                        </div>
+                    </div>
+                    
+                    <p className="text-lg text-gray-600 mb-8">כעת, לאתגר האחרון: השיר! שימו לב לקצב!</p>
+
+                    <button onClick={() => { setScoreBeforeSong(score); setPhase('song_game'); }} className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-10 rounded-2xl shadow-lg transition transform hover:scale-105 flex items-center gap-2 mx-auto">
+                        <Lucide icon="Play" size={24} /> התחל את משחק השיר
+                    </button>
+                </div>
+            );
+
+            const renderAdventureGame = () => {
+                const scene = STORY_NODES[sceneId];
+                return (
+                    <div className="max-w-2xl w-full bg-[#fdf8e9] rounded-xl shadow-2xl border-4 border-[#d4c5a0] overflow-hidden animate-in fade-in slide-in-from-bottom-8 mx-auto mt-10">
+                        <div className="bg-[#5c4033] text-[#fdf8e9] p-4 flex justify-between shadow-md">
+                            <span className="font-bold">שלב 2: הדילמות (6 שלבים)</span>
+                            <div className="flex gap-4 text-sm">
+                                <span className="flex items-center gap-1"><Lucide icon="Shield" size={14} className="text-amber-400"/> {stats.bravery}</span>
+                                <span className="flex items-center gap-1"><Lucide icon="Heart" size={14} className="text-red-400"/> {stats.faith}</span>
+                                <span className="flex items-center gap-1"><Lucide icon="AlertTriangle" size={14} className="text-green-400"/> {stats.survival}</span>
+                            </div>
+                        </div>
+                        <div className="p-8 text-center">
+                            <div className="text-6xl mb-6">{scene.image || "⚔️"}</div>
+                            {scene.dilemmaType && <div className="inline-block bg-amber-100 text-amber-900 px-3 py-1 rounded-full text-sm font-bold mb-4">דילמה: {scene.dilemmaType}</div>}
+                            <h3 className="text-2xl font-bold text-[#5c4033] mb-4">{scene.title}</h3>
+                            <p className="text-xl text-[#2c1810] mb-8 font-serif">{scene.text}</p>
+                            {scene.consequence && <div className="bg-[#eaddcf] p-3 rounded mb-6 text-sm italic text-[#5c4033]">{scene.consequence}</div>}
+                            {!scene.isEnd && <div className="grid gap-3">
+                                {scene.choices.map((c, i) => (
+                                    <button key={i} onClick={() => handleStoryChoice(c)} className="bg-white border-2 border-[#eaddcf] hover:border-amber-500 p-4 rounded-xl text-right font-bold text-[#5c4033] hover:bg-amber-50 transition">
+                                        {c.text}
+                                    </button>
+                                ))}
+                            </div>}
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderSongGame = () => {
+                let levelColor = "bg-indigo-900";
+                if (songTargetIndex > 11) levelColor = "bg-purple-900";
+                if (songTargetIndex >= 23) levelColor = "bg-red-900";
+                if (songTargetIndex >= 35) levelColor = "bg-black"; 
+
+                return (
+                    <div className={`w-full h-screen ${levelColor} transition-colors duration-1000 relative overflow-hidden font-sans select-none fixed top-0 left-0`}>
+                        <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start z-20 text-white">
+                            <div>
+                                <h2 className="text-2xl font-bold flex items-center gap-2"><Lucide icon="Music" className="text-yellow-400" /> שלב 3: מעוז צור</h2>
+                                <div className="text-sm opacity-80">
+                                    {songTargetIndex < 12 ? "רמה 1: מתחממים..." : songTargetIndex < 24 ? "רמה 2: קצב מהיר!" : songTargetIndex < 35 ? "רמה 3: יוונים נקבצו!" : "רמה 4: ומנותר!!"}
+                                </div>
+                            </div>
+                            <div className="flex gap-6">
+                                <div className="text-center">
+                                    <div className="text-xs opacity-70">המילה הבאה</div>
+                                    <div className="text-4xl font-bold text-yellow-300 animate-pulse drop-shadow-lg">{SONG_LYRICS[songTargetIndex]}</div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-xs opacity-70">חיים</div>
+                                    <div className="text-2xl text-red-400">{"❤️".repeat(songLives)}</div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-xs opacity-70">ניקוד</div>
+                                    <div className="text-2xl font-bold">{score}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 bg-black/50 p-4 z-20 flex gap-2 justify-center flex-wrap">
+                            {SONG_LYRICS.slice(Math.max(0, songTargetIndex - 3), songTargetIndex + 4).map((word, idx) => (
+                                <span key={idx} className={`px-2 py-1 rounded ${word === SONG_LYRICS[songTargetIndex] ? 'bg-yellow-500 text-black font-bold scale-110' : 'text-white/50'}`}>
+                                    {word}
+                                </span>
+                            ))}
+                        </div>
+
+                        {songFeedback && (
+                            <div className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-4xl font-black z-30 ${songFeedback.type === 'success' ? 'text-green-400' : 'text-red-500'} animate-bounce shadow-black drop-shadow-xl`}>
+                                {songFeedback.text}
+                            </div>
+                        )}
+
+                        {songWords.map(word => (
+                            <button
+                                key={word.id}
+                                onPointerDown={(e) => { e.preventDefault(); handleWordClick(word); }}
+                                className={`absolute px-4 py-2 rounded-full font-bold shadow-lg transform hover:scale-110 active:scale-95 transition-transform cursor-pointer
+                                    ${word.text === SONG_LYRICS[songTargetIndex] ? 'bg-yellow-100 text-indigo-900 border-4 border-yellow-400 z-10' : 'bg-white/90 text-gray-600 border border-gray-300 z-0'}`}
+                                style={{ 
+                                    left: `${word.x}%`, 
+                                    top: `${word.y}%`
+                                }}
+                            >
+                                {word.text}
+                            </button>
+                        ))}
+                        
+                        <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
+                            <div className="absolute top-10 left-10 text-6xl animate-pulse">🕎</div>
+                            <div className="absolute bottom-20 right-20 text-8xl animate-bounce-slow">🕯️</div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const retrySong = () => {
+                setScore(scoreBeforeSong);
+                setSongTargetIndex(0);
+                setSongLives(3);
+                setSongWords([]);
+                setSongFeedback(null);
+                setPhase('song_game');
+            };
+
+            const renderSongFail = () => (
+                <div className="bg-white p-10 rounded-3xl shadow-2xl max-w-2xl w-full text-center animate-in zoom-in mx-auto mt-10">
+                    <div className="mb-6 flex justify-center"><Lucide icon="Frown" className="text-red-500" size={72} /></div>
+                    <h2 className="text-4xl font-bold text-gray-800 mb-2">נגמרו החיים!</h2>
+                    <p className="text-xl text-gray-600 mb-2">הגעתם עד המילה <b>{SONG_LYRICS[Math.min(songTargetIndex, SONG_LYRICS.length - 1)]}</b></p>
+                    <p className="text-lg text-gray-500 mb-6">אספתם {songTargetIndex} מתוך {SONG_LYRICS.length} מילים בשיר.</p>
+                    <div className="text-2xl text-blue-600 font-black mb-8">ניקוד: {score}</div>
+                    <div className="flex flex-wrap gap-3 justify-center">
+                        <button onClick={retrySong} className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-2xl shadow-lg transition flex items-center gap-2">
+                            <Lucide icon="RefreshCw" size={22} /> נסו שוב את השיר
+                        </button>
+                        <button onClick={() => setPhase('summary')} className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-8 rounded-2xl transition">
+                            לסיום המשחק
+                        </button>
+                    </div>
+                </div>
+            );
+
+            const renderSummary = () => (
+                <div className="bg-white p-10 rounded-3xl shadow-2xl max-w-2xl w-full text-center animate-in zoom-in mx-auto mt-10">
+                    <div className="mb-6 flex justify-center"><Lucide icon="Crown" className="text-yellow-500" size={96} /></div>
+                    <h2 className="text-5xl font-bold text-gray-800 mb-2">כל הכבוד!</h2>
+                    <p className="text-xl text-gray-500 mb-8">סיימתם את כל האתגרים בהצלחה.</p>
+                    <div className="text-4xl text-blue-600 font-black mb-10">ניקוד סופי: {score}</div>
+                    
+                    <button onClick={() => setPhase('welcome')} className="flex items-center gap-2 mx-auto text-gray-600 hover:bg-gray-100 px-6 py-3 rounded-xl transition">
+                        <Lucide icon="RefreshCw" size={20} /> התחל מחדש
+                    </button>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans text-right" dir="rtl">
+                    {phase === 'welcome' && renderWelcome()}
+                    {phase === 'learning' && (
+                        <div className="max-w-3xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-[500px] mx-auto mt-10">
+                            <div className="bg-blue-600 p-4 text-white font-bold text-lg">לימוד: {LEARNING_SLIDES[slideIndex].title}</div>
+                            <div className="flex-1 p-10 flex flex-col items-center justify-center text-center">
+                                <div className="text-8xl mb-6 animate-bounce-slow">{LEARNING_SLIDES[slideIndex].icon}</div>
+                                <h2 className="text-3xl font-bold text-gray-800 mb-2">{LEARNING_SLIDES[slideIndex].title}</h2>
+                                <div className="text-xl font-bold text-blue-600 mb-6 bg-blue-50 px-4 py-1 rounded-full inline-block">
+                                    {LEARNING_SLIDES[slideIndex].year}
+                                </div>
+                                <p className="text-xl max-w-lg text-gray-600 leading-relaxed">{LEARNING_SLIDES[slideIndex].text}</p>
+                            </div>
+                            <div className="p-4 flex justify-between border-t">
+                                <button disabled={slideIndex===0} onClick={()=>setSlideIndex(i=>i-1)} className="text-gray-500 disabled:opacity-30">הקודם</button>
+                                <button onClick={()=>{
+                                if(slideIndex < LEARNING_SLIDES.length-1) setSlideIndex(i=>i+1);
+                                else setPhase('timeline');
+                                }} className="bg-blue-600 text-white px-6 py-2 rounded-lg">הבא</button>
+                            </div>
+                        </div>
+                    )}
+                    {phase === 'timeline' && renderTimelineGame()}
+                    {phase === 'timeline_end' && renderTransition("נגמר הזמן!", "לא נורא, נסו להשתפר בשלב הבא.", "transition_1", "Frown", "text-red-500")}
+                    {phase === 'transition_1' && renderTransition("סיימתם את שלב 1!", "כעת, נעבור לקבלת החלטות.", "adventure", "CheckCircle", "text-green-500")}
+                    {phase === 'adventure' && renderAdventureGame()}
+                    
+                    {phase === 'phase_2_summary' && renderPhase2Summary()}
+                    
+                    {phase === 'song_game' && renderSongGame()}
+                    {phase === 'song_fail' && renderSongFail()}
+                    {(phase === 'song_end' || phase === 'summary') && renderSummary()}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<HanukkahFullJourney />);
+    </script>
+</body>
+</html>

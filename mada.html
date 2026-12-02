@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מהנדסי האנרגיה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, clear for 11-year-olds; a game in a designed housing, readable when projected
+   IDEA: an engineer's build site — parts arrive in a yard, inspected ones take their place, energy flows right-to-left to the town, then a report to the mayor
+   PICTURE: a wide illustrated scene of each station being assembled; the town skyline on the home screen
+   COLOUR and TYPE: deep teal, sun yellow, coral; Secular One titles, Rubik body
+   LAYOUT: desktop = one screen: header, scene that flexes, work panel; phones stack top-to-bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef7f6,#0a2226);--card:light-dark(#ffffff,#123238);--ink:light-dark(#0f2e33,#e8f4f2);--mute:light-dark(#4f6d70,#9fbcbc);
+--teal:light-dark(#0d7c80,#36b3b0);--sun:#ffc93c;--coral:light-dark(#e2483d,#ff7a6b);--line:light-dark(#cfe3e1,#24484d);
+--ok:light-dark(#178a4c,#4fd08a);--bad:light-dark(#d23a2f,#ff7a6b);--okbg:light-dark(#e7f7ee,#123d2a);--badbg:light-dark(#fdeceb,#3d1a1a);
+--sky1:light-dark(#9fdcf0,#0b1d3a);--sky2:light-dark(#e6f7fb,#1b3550)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:19px}
+.wrap{max-width:1440px;margin:0 auto;padding:12px max(2vw,12px)}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:46px;padding:8px 20px;border-radius:14px;border:0;background:var(--teal);color:#fff;font-weight:700;font-size:17px;box-shadow:0 4px 0 light-dark(#075a5d,#1d7a78);white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 light-dark(#075a5d,#1d7a78)}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.hot{background:var(--coral);box-shadow:0 4px 0 light-dark(#a8302a,#c4483b)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:15px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:center;margin:14px 0 20px}
+.town{border-radius:22px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.town svg{display:block;width:100%;height:auto}
+.win{fill:light-dark(#5c7378,#1f3640);transition:fill .8s}.lit .win{fill:var(--sun)}
+.bld{fill:light-dark(#2f5359,#163039)}.gnd{fill:light-dark(#7cb87a,#123a2c)}
+.tag{font:700 15px Rubik,sans-serif;fill:light-dark(#0f2e33,#e8f4f2);text-anchor:middle}
+.letter{background:var(--card);border-radius:18px;padding:18px 22px;border-inline-start:6px solid var(--sun)}
+.letter p{margin:6px 0 0}
+.missions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.mis{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:start;display:flex;flex-direction:column;gap:8px}
+.mis .ic{width:46px;height:46px;color:var(--teal)}.mis.done{border-color:var(--ok)}.mis small{color:var(--mute);font-size:14px}
+.stars{display:inline-flex;gap:2px;color:var(--sun);vertical-align:middle}.stars svg{width:22px;height:22px}.stars .off{color:var(--line)}
+/* build */
+.top{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top .t{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.brief{color:var(--mute);margin:0;font-size:16px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.stp{font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--mute)}
+.stp.on{background:var(--sun);border-color:var(--sun);color:#3a2a00}.stp.ok{border-color:var(--ok);color:var(--ok)}
+.scene{margin:10px 0;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#cfeaf4;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.toast{position:absolute;top:10px;inset-inline-start:10px;max-width:min(560px,70%);max-height:calc(100% - 20px);overflow:auto;background:var(--card);border:3px solid var(--bad);border-radius:16px;padding:10px 44px 10px 16px;font-size:16px;box-shadow:0 8px 24px #0003}
+.toast ul{margin:4px 0 0;padding-inline-start:20px}
+.toast .x{position:absolute;top:4px;inset-inline-end:4px;width:36px;height:36px;border-radius:10px;border:0;background:var(--bg);font-size:20px;line-height:1}
+.panel{background:var(--card);border-radius:18px;padding:12px 16px}
+.ph{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px}
+.ph p{margin:0;color:var(--mute);font-size:15px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1}
+.chip{min-height:46px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:500;font-size:15px;text-align:start}
+.chip .ic{width:28px;height:28px;color:var(--teal);flex:none}.chip:hover{border-color:var(--teal)}
+.chip[aria-pressed=true]{border-color:var(--teal);background:light-dark(#dff3f2,#17474b);box-shadow:inset 0 0 0 2px var(--teal)}
+.chip.bad{border-color:var(--bad);background:var(--badbg)}.chip.ok{border-color:var(--ok);background:var(--okbg)}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.bar .grow{flex:1}
+.res{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;border:3px solid var(--ok);border-radius:16px;padding:10px 14px;margin-top:10px;background:var(--okbg)}
+.res .txt{flex:1 1 380px}.res p{margin:2px 0 0}
+.src{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}
+.src label{font-weight:700}.src .rule{font-size:15px;color:var(--mute)}
+select{min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:15px;padding:4px 8px}
+.src.okc select{border-color:var(--ok)}.src.badc select{border-color:var(--bad)}
+.chainwrap{overflow-x:auto;padding:4px 2px 6px}
+.chain{display:flex;align-items:flex-start;gap:4px;width:max-content;margin-inline:auto}
+.slot{width:104px;display:flex;flex-direction:column;gap:5px}
+.part{height:84px;width:100%;border-radius:14px;border:2px dashed var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;font-size:14px;font-weight:500;line-height:1.15;text-align:center}
+.part .ic{width:36px;height:36px;color:var(--teal)}.part.full{border-style:solid;border-color:var(--teal)}
+.part .num{font:26px "Secular One",sans-serif;color:var(--line)}
+.part.fixed{border-style:solid;border-color:var(--sun);background:light-dark(#fff6d6,#3a3210)}.part.fixed .ic{color:#c99700}
+.slot select{width:100%}
+.slot.okc .part{border-color:var(--ok);background:var(--okbg)}.slot.badc .part{border-color:var(--bad);background:var(--badbg)}
+.slot.oke select{border-color:var(--ok)}.slot.bade select{border-color:var(--bad)}
+.arrow{width:66px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
+.arrow svg{width:20px;height:20px}
+.verb{min-height:42px;width:66px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);font-size:15px;font-weight:700;padding:0 2px}
+.verb.set{border-style:solid;border-color:var(--teal)}.verb.oke{border-color:var(--ok);background:var(--okbg)}.verb.bade{border-color:var(--bad);background:var(--badbg)}
+.flow .slot .part{animation:glow 1.1s ease both;animation-delay:var(--d)}
+.flow .arrow svg{animation:arr 1.1s ease both;animation-delay:var(--d)}
+@keyframes glow{40%{box-shadow:0 0 0 6px var(--sun),0 0 26px var(--sun)}100%{box-shadow:0 0 0 3px var(--sun)}}
+@keyframes arr{40%{color:var(--sun);transform:scale(1.4)}100%{color:var(--sun)}}
+.sentence{font-size:15px;line-height:1.7;margin-top:4px}
+/* pros & cons */
+.deck{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:14px;border:2px dashed var(--line)}
+.deck .chip,.bin .chip{min-height:44px;font-size:15px;padding:6px 12px}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.bin{border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:6px;min-height:96px;text-align:start}
+.bin h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.bin .dot{width:14px;height:14px;border-radius:50%}
+.bin.ready{border-color:var(--teal);box-shadow:0 0 0 3px light-dark(#bfe6e4,#1d5559);cursor:pointer}
+.bin .list{display:flex;flex-wrap:wrap;gap:6px}
+.pick{outline:3px solid var(--sun);outline-offset:1px}
+/* cover */
+.cv{min-height:calc(100vh - 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:10px 0}
+.cvart{width:min(100%,900px);border-radius:24px;overflow:hidden;border:2px solid var(--line)}.cvart svg{display:block;width:100%;height:auto}
+.cvt{font-size:clamp(40px,7vw,76px);color:var(--teal)}
+.cvs{margin:0;font-size:clamp(17px,2vw,22px);color:var(--mute);max-width:44ch}
+.cvb{font-size:21px;min-height:58px;padding:10px 36px}
+.cvc{margin:6px 0 0;font-size:18px}.cvc b{color:var(--coral)}
+body.incover .note{display:none}
+/* quiz */
+.q{background:var(--card);border-radius:20px;padding:22px;margin-top:16px;max-width:900px}
+.q .ev{display:inline-block;background:var(--coral);color:#fff;border-radius:10px;padding:3px 12px;font-weight:700;font-size:14px;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:16px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:500;text-align:start;padding:10px 14px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.why{margin-top:14px;font-size:16px}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:14px;max-width:900px}.prog i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.note{font-size:14px;color:var(--mute);margin-top:20px}
+/* one screen on a computer or projector */
+@media(min-width:900px) and (min-height:560px){
+ #build:not([hidden]){display:flex;flex-direction:column;height:calc(100vh - 24px)}
+ #build .scene{flex:1 1 0;min-height:140px;max-height:calc((min(100vw,1440px) - 4vw) * .34)}
+ #build .scene svg{height:100%}
+ #build .panel{flex:none}
+ body.inbuild .note{display:none}
+}
+@media(max-width:1000px){.missions{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}.hero{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .chain{flex-direction:column;align-items:stretch;width:100%}
+ .slot{width:100%;flex-direction:row;align-items:center}
+ .part{height:60px;flex-direction:row;justify-content:flex-start;gap:10px;flex:1}
+ .part .ic{width:32px;height:32px}.slot select{width:124px;flex:none}
+ .arrow{width:100%;height:auto;flex-direction:row;gap:10px;padding:2px 0}
+ .arrow svg{transform:rotate(-90deg)}
+ .bins{grid-template-columns:1fr}
+ .toast{max-width:calc(100% - 20px)}}
+@media(prefers-reduced-motion:reduce){.flow .slot .part,.flow .arrow svg{animation:none;box-shadow:0 0 0 3px var(--sun)}.win{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="cover">
+  <div class="cv">
+    <div class="cvart"><svg id="coverArt" viewBox="0 0 1000 340" role="img" aria-label="טורבינת רוח מספקת חשמל לשכונה"></svg></div>
+    <h1 class="cvt">מהנדסי האנרגיה</h1>
+    <p class="cvs">משחק תרגול: בונים תחנות כוח, עוקבים אחרי מעברי האנרגיה, ובודקים יתרונות וחסרונות</p>
+    <button class="btn cvb" id="start">התחלת המשחק</button>
+    <p class="cvc">פותח על ידי <b>יסכה זמירי</b></p>
+  </div>
+</section>
+
+<section id="home" hidden>
+  <div class="top"><h1>מהנדסי האנרגיה</h1><button class="btn alt sm" data-fs>מסך מלא</button></div>
+  <div class="hero">
+    <div class="town" aria-label="העיר נגבית — שכונה מוארת לכל תחנה שהושלמה"><svg id="town" viewBox="0 0 600 230" role="img"></svg></div>
+    <div class="letter">
+      <h3>מכתב מראש העיר נגבית</h3>
+      <p>מהנדסות ומהנדסים יקרים, בחמש שכונות בעיר שלנו עדיין אין חשמל. בכל תחנת כוח יש שלושה שלבים: בחירת הרכיבים, בניית שרשרת האנרגיה, ודו״ח יתרונות וחסרונות בשבילי, כדי שאדע אילו תחנות כדאי לבנות. כל תחנה שתושלם תדליק שכונה שלמה!</p>
+    </div>
+  </div>
+  <div class="missions" id="missions"></div>
+  <div class="row">
+    <button class="btn hot" id="goQuiz">אירועי חירום בעיר</button>
+    <button class="btn alt" id="reset">התחלה מחדש</button>
+  </div>
+</section>
+
+<section id="build" hidden>
+  <div class="top">
+    <div class="t"><h2 id="bTitle"></h2><p class="brief" id="bBrief"></p></div>
+    <div class="row"><div class="steps" id="steps"></div><button class="btn alt sm" data-fs>מסך מלא</button><button class="btn alt sm" data-home>חזרה לעיר</button></div>
+  </div>
+  <div class="scene" id="sceneBox"><svg id="scene" viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="ציור התחנה"></svg><div class="toast" id="toast" role="status" hidden></div></div>
+
+  <div id="p1" class="panel">
+    <div class="ph"><h3>אילו רכיבים צריך לבנות בתחנה?</h3><p>הקישו על הרכיבים. הם יגיעו לחצר הבנייה, ובבדיקה רק הנכונים ייכנסו לתחנה.</p></div>
+    <div class="bar"><div class="tray" id="pgrid"></div><button class="btn" id="check1">בדיקת הרכיבים</button></div>
+    <div class="res" id="r1" hidden></div>
+  </div>
+
+  <div id="p2" class="panel" hidden>
+    <div class="src" id="srcRow"><label for="srcSel">מקור האנרגיה:</label><span id="src"></span><span class="rule">בכל כרטיס בחרו סוג אנרגיה, ועל כל חץ הקישו: <b>עוברת</b> (אותו סוג) או <b>הופכת</b> (סוג אחר)?</span></div>
+    <div class="chainwrap"><div class="chain" id="chain"></div></div>
+    <div class="bar" id="w2"><div class="tray" id="tray"></div><button class="btn" id="check">הפעלת התחנה</button><button class="btn alt" id="clear">ניקוי</button></div>
+    <div class="res" id="r2" hidden></div>
+  </div>
+
+  <div id="p3" class="panel" hidden>
+    <div class="ph"><h3>דו״ח לראש העיר: יתרונות וחסרונות</h3><p>הקישו על משפט ואז על העמודה המתאימה (במחשב אפשר גם לגרור). זהירות: חלק מהמשפטים בכלל לא נכונים לגבי התחנה הזאת!</p></div>
+    <div class="deck" id="deck" data-bin="deck"></div>
+    <div class="bins" id="bins"></div>
+    <div class="bar" id="w3"><span class="grow"></span><button class="btn" id="check3">בדיקת הדו״ח</button></div>
+    <div class="res" id="r3" hidden></div>
+  </div>
+</section>
+
+<section id="quiz" hidden>
+  <div class="top"><h2>אירועי חירום בעיר</h2><button class="btn alt" data-home>חזרה לעיר</button></div>
+  <p class="brief">משהו קרה בנגבית! קראו את האירוע ובחרו את התשובה הנכונה.</p>
+  <div class="prog"><i id="qbar"></i></div>
+  <div id="qbox"></div>
+</section>
+
+<p class="note">פותח על ידי יסכה זמירי · משחק תרגול לכיתה: טורבינת רוח, תחנה הידרואלקטרית, תחנה קיטורית־פחמית, תחנה קיטורית־גזית ותחנה קיטורית־סולארית.</p>
+</div>
+
+<script>
+{
+const st='fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"';
+const I={
+wind:`<path ${st} d="M6 17h22a6 6 0 1 0-6-6M6 26h30a6 6 0 1 1-6 6M6 35h14"/>`,
+turbine:`<g fill="currentColor"><circle cx="24" cy="24" r="4.5"/>${[0,120,240].map(a=>`<path transform="rotate(${a} 24 24)" d="M22 21C20 12 21 6 24 3c3 3 4 9 2 18z"/>`).join('')}</g>`,
+generator:`<rect ${st} x="6" y="12" width="36" height="24" rx="5"/><path ${st} d="M13 18v12M19 18v12M25 18v12"/><path fill="currentColor" d="M35 14l-6 11h4l-2 10 7-13h-4z"/>`,
+lines:`<path ${st} d="M24 4L13 44M24 4l11 40M11 13h26M15 25h18M17 33l14 9M31 33l-14 9"/>`,
+dam:`<path fill="currentColor" opacity=".35" d="M4 18h22v26H4z"/><path ${st} d="M4 18c3-2 5 2 8 0s5 2 8 0 4 2 6 0"/><path fill="currentColor" d="M26 8h6l8 36H26z"/>`,
+pipe:`<path ${st} d="M6 8h12c6 0 8 4 8 10v14c0 6 4 8 10 8h6"/><path fill="currentColor" d="M34 26c2 3 3 4 3 6a3 3 0 0 1-6 0c0-2 1-3 3-6z"/>`,
+coal:`<path fill="currentColor" d="M6 40l6-12 11 2 4 10zM22 27l8-11 11 6-2 13-10 2zM13 25l4-11h11l-3 9z"/>`,
+gas:`<rect ${st} x="12" y="12" width="22" height="30" rx="8"/><path ${st} d="M18 12V6h10v6"/><path fill="currentColor" d="M23 21c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/>`,
+boiler:`<rect ${st} x="10" y="5" width="28" height="22" rx="6"/><path ${st} d="M15 16h18"/><path fill="currentColor" d="M16 45c-4-4-2-8 1-11 0 3 2 4 3 4 0-4 2-7 5-9-1 4 4 6 4 10 1-1 2-2 2-4 3 3 3 7 1 10z"/>`,
+chimney:`<path fill="currentColor" d="M18 18h12l3 26H15z"/><path ${st} d="M21 13c-3-3 1-5-2-9M28 13c-3-3 1-5-2-9"/>`,
+steam:`<path ${st} d="M14 42c-4-5 4-8 0-14s4-9 0-14M24 42c-4-5 4-8 0-14s4-9 0-14M34 42c-4-5 4-8 0-14s4-9 0-14"/>`,
+sun:`<circle cx="24" cy="24" r="9" fill="currentColor"/><path ${st} d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4"/>`,
+mirrors:`<g fill="currentColor"><path d="M3 26l12-6 2 4-12 6z"/><path d="M17 22l12-6 2 4-12 6z" opacity=".8"/><path d="M31 18l12-6 2 4-12 6z" opacity=".6"/></g><path ${st} d="M10 28v14M24 24v18M38 20v22M3 43h42"/>`,
+receiver:`<path fill="currentColor" d="M20 17h8l3 28H17z"/><rect x="16" y="6" width="16" height="11" rx="2" fill="currentColor" opacity=".55"/><path ${st} d="M8 5l6 5M40 5l-6 5M24 1v2"/>`,
+magnet:`<path fill="none" stroke="currentColor" stroke-width="7" d="M13 6v18a11 11 0 0 0 22 0V6"/><path style="fill:var(--bg)" d="M9 6h8v6H9zM31 6h8v6h-8z" opacity=".75"/>`,
+drop:`<path fill="currentColor" d="M24 5c8 11 13 18 13 25a13 13 0 0 1-26 0c0-7 5-14 13-25z"/>`,
+fire:`<path fill="currentColor" d="M24 3c3 9 13 14 13 26a13 13 0 0 1-26 0c0-7 4-10 6-16 2 4 4 6 5 9 3-6 3-12 2-19z"/>`,
+bolt:`<path fill="currentColor" d="M28 3L10 27h11l-3 18 20-26H26z"/>`
+};
+const ico=k=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${I[k]}</svg>`;
+
+const EN={rad:['אנרגיה סולרית','#f59e0b'],move:['אנרגיית תנועה','#2f7fd8'],height:['אנרגיית גובה','#12a39a'],chem:['אנרגיה כימית','#7b5bd6'],heat:['אנרגיית חום','#e2483d'],elec:['אנרגיה חשמלית','#d4a900']};
+const O={
+ wind:{n:'רוח',of:'של הרוח',ic:'wind'},fall:{n:'מפל',of:'של המפל',ic:'pipe'},water:{n:'מים',of:'של המים',ic:'drop'},
+ coal:{n:'שריפת הפחם',of:'של שריפת הפחם',ic:'coal'},gas:{n:'שריפת הגז',of:'של שריפת הגז',ic:'gas'},
+ fire:{n:'אש',of:'של האש',ic:'fire'},sun:{n:'שמש',of:'של השמש',ic:'sun'},
+ steam:{n:'קיטור',of:'של הקיטור',ic:'steam'},turbine:{n:'טורבינה',of:'של הטורבינה',ic:'turbine'},magnet:{n:'מגנט במחולל',of:'של המגנט במחולל',ic:'magnet'}};
+const P={turb:['טורבינה','turbine'],gen:['מחולל','generator'],lines:['קווי מתח','lines'],dam:['סכר ומאגר מים','dam'],
+ pipe:['צינור מפל','pipe'],coalstore:['מחסן פחם','coal'],furnace:['כבשן ודוד מים','boiler'],chimney:['ארובה','chimney'],
+ gaspipe:['מכל וצינור גז','gas'],mirrors:['שדה מראות','mirrors'],tower:['מגדל שמש','receiver']};
+/* statements for the pros & cons report */
+const T={
+ renew:'משאב מתחדש: הוא לא נגמר',clean:'לא מזהמת את האוויר',free:'לא צריך לקנות דלק כדי להפעיל אותה',
+ nowind:'לא בכל מקום ולא בכל זמן יש מספיק רוח',nowater:'לא בכל מקום יש מספיק מים זורמים',nosun:'פועלת רק ביום, ולא תמיד יש שמש',
+ area:'תופסת שטח רחב מאוד',low:'ניצולת האנרגיה שלה נמוכה יחסית',view:'פוגעת בנוף',birds:'עלולה לפגוע בציפורים ולהרעיש',
+ high:'ניצולת האנרגיה שלה גבוהה',easy:'קל להפעיל אותה בכל שעה ובכל מזג אוויר',
+ finite:'משאב מתכלה: יום אחד הוא ייגמר',dirty:'מזהמת מאוד את האוויר',lessdirty:'מזהמת את האוויר (אבל פחות מתחנה פחמית)',
+ imp:'ישראל צריכה לייבא אותו ממדינות אחרות',indep:'נותנת לישראל עצמאות אנרגטית: המשאב נמצא אצלנו',sell:'ישראל יכולה למכור אותו למדינות אחרות'};
+const SRC=['רוח','מים זורמים','פחם אבן','גז טבעי','השמש'];
+const end=[['turbine','move'],['magnet','move']];
+const steamEnd=[['water','heat'],['steam','move'],...end];
+const S=[
+ {id:'wind',n:'טורבינת רוח',ic:'wind',src:'רוח',brief:'בגבעות שליד העיר נושבת רוח חזקה כמעט כל הזמן.',
+  parts:['turb','gen','lines'],wrong:['chimney','mirrors','dam'],chain:[['wind','move'],...end],extra:['steam','fire','water'],
+  pos:{turb:650,gen:650,lines:400},pc:{pro:['renew','clean','free'],con:['nowind','area','low','view','birds'],no:['dirty','high']}},
+ {id:'hydro',n:'תחנה הידרואלקטרית',ic:'dam',src:'מים זורמים',brief:'על ההר שמעל העיר יש אגם גדול, והמים יורדים ממנו במפל.',
+  parts:['dam','pipe','turb','gen','lines'],wrong:['chimney','coalstore','mirrors'],chain:[['fall','height'],['water','move'],...end],extra:['wind','steam','fire'],
+  pos:{dam:870,pipe:0,turb:600,gen:600,lines:390},pc:{pro:['renew','clean','free'],con:['nowater','area','low','view'],no:['finite','nosun']}},
+ {id:'coal',n:'תחנה קיטורית־פחמית',ic:'coal',src:'פחם אבן',brief:'לנמל העיר מגיעות ספינות עמוסות פחם אבן.',
+  parts:['coalstore','furnace','turb','gen','chimney','lines'],wrong:['mirrors','dam','gaspipe'],chain:[['coal','chem'],['fire','heat'],...steamEnd],extra:['gas','fall','sun'],
+  pos:{coalstore:910,furnace:770,chimney:688,turb:570,gen:470,lines:340},pc:{pro:['high','easy'],con:['finite','dirty','imp'],no:['renew','clean','indep']}},
+ {id:'gas',n:'תחנה קיטורית־גזית',ic:'gas',src:'גז טבעי',brief:'צינור גז טבעי מגיע מהים אל העיר.',
+  parts:['gaspipe','furnace','turb','gen','chimney','lines'],wrong:['coalstore','dam','mirrors'],chain:[['gas','chem'],['fire','heat'],...steamEnd],extra:['coal','wind','fall'],
+  pos:{gaspipe:925,furnace:770,chimney:688,turb:570,gen:470,lines:340},pc:{pro:['high','easy','indep','sell'],con:['finite','lessdirty'],no:['renew','imp']}},
+ {id:'solar',n:'תחנה קיטורית־סולארית',ic:'sun',src:'השמש',brief:'בדרום העיר יש מדבר שטוף שמש.',
+  note:'המראות מכוונות את אור השמש אל המגדל, ושם האנרגיה הסולרית הופכת לאנרגיית חום של המים.',
+  parts:['mirrors','tower','turb','gen','lines'],wrong:['chimney','furnace','dam'],chain:[['sun','rad'],...steamEnd],extra:['fire','coal','fall'],
+  pos:{mirrors:0,tower:660,turb:540,gen:450,lines:320},pc:{pro:['renew','clean','free'],con:['nosun','area','low','view'],no:['dirty','imp']}}];
+const BINS=[['pro','יתרונות','#178a4c'],['con','חסרונות','#d23a2f'],['no','לא נכון לגבי התחנה הזאת','#8a9a9e']];
+const $=id=>document.getElementById(id);
+let done={};try{done=JSON.parse(localStorage.getItem('negevit-power3')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('negevit-power3',JSON.stringify(done))}catch(e){}};
+const star='<path fill="currentColor" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/>';
+const stars=n=>`<span class="stars" aria-label="${n} כוכבים">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i>n?'off':''}">${star}</svg>`).join('')}</span>`;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const VERB=['?','עוברת','הופכת'];
+let still=false;try{still=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+const spin=(d)=>still?'':`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${d}s" repeatCount="indefinite"/>`;
+
+/* ---------- scene drawings: origin = bottom centre ---------- */
+const G=250; // ground line
+const grey='#8c9aa0';
+const mirror=(x,y)=>`<path d="M${x} ${y}V${y-16}" stroke="#7b8a90" stroke-width="3"/><rect x="${x-20}" y="${y-28}" width="40" height="11" rx="2" transform="rotate(-18 ${x} ${y-22})" fill="#bfe6f7" stroke="#5e8fa8" stroke-width="2"/>`;
+const blades=[0,120,240].map(a=>`<path transform="rotate(${a})" d="M0 0C-7 -18 -6 -60 0 -82C6 -60 7 -18 0 0Z" fill="#f7fbfc" stroke="#8fa5ab" stroke-width="2"/>`).join('');
+const genBox=`<rect x="-32" y="-52" width="64" height="52" rx="8" fill="#4f6b76"/><path d="M-20 -42v32M-10 -42v32M0 -42v32" stroke="#d39a4a" stroke-width="5"/><path d="M19 -46l-9 18h7l-4 16 12-21h-7z" fill="#ffd23f"/>`;
+const D={
+ turb(s,ctx,on){
+  if(s.id==='wind')return `<path d="M-6 0L6 0L3 -170L-3 -170Z" fill="#eef3f4" stroke="#8fa5ab" stroke-width="2"/>${ctx.has('gen')?'<rect x="-6" y="-180" width="44" height="20" rx="7" fill="#c9d4d8" stroke="#8fa5ab" stroke-width="2"/><path d="M24 -178l-5 9h4l-2 7 7-10h-4z" fill="#f0b429"/>':''}<g transform="translate(0,-170)"><g>${blades}${on?spin(2.4):''}</g><circle r="7" fill="#dfe7e9" stroke="#8fa5ab" stroke-width="2"/></g>`;
+  if(s.id==='hydro')return `<rect x="-62" y="-82" width="124" height="82" fill="#e3d5bd" stroke="#b9a684" stroke-width="2"/><path d="M-70 -82H70L60 -94H-60Z" fill="#b9a684"/><circle cy="-36" r="27" fill="#cfe9f7" stroke="#6d8088" stroke-width="2"/><g transform="translate(0,-36)"><g>${[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a})" d="M0 0Q8 -10 4 -22" stroke="#476370" stroke-width="5" fill="none"/>`).join('')}${on?spin(1.4):''}</g><circle r="5" fill="#476370"/></g>`;
+  return `<rect x="-58" y="-14" width="116" height="14" fill="#5b6a70"/><path d="M-50 -14V-48L48 -66V-14Z" fill="#9fb0b7" stroke="#6d8088" stroke-width="2"/><path d="M-28 -18V-50M-6 -18V-55M16 -18V-59M36 -18V-62" stroke="#6d8088" stroke-width="2"/><g transform="translate(-50,-32)"><circle r="15" fill="#dfe7e9" stroke="#6d8088" stroke-width="2"/><g>${[0,90].map(a=>`<path transform="rotate(${a})" d="M-12 0H12" stroke="#476370" stroke-width="4"/>`).join('')}${on?spin(1):''}</g></g>`;},
+ gen(s,ctx){
+  if(s.id==='wind')return ctx.has('turb')?'':genBox;
+  if(s.id==='hydro'&&ctx.has('turb'))return `<g transform="translate(0,-94) scale(.8)">${genBox}</g>`;
+  return genBox;},
+ lines:()=>`<path d="M-26 0L-6 -150H6L26 0M-21 -38H21M-15 -80H15M-24 -8L13 -75M24 -8L-13 -75" fill="none" stroke="#5f7177" stroke-width="3"/><path d="M-42 -140H42M-32 -118H32" stroke="#5f7177" stroke-width="5"/>`,
+ dam:()=>`<path d="M-140 0L-70 -120L-20 -150L60 -172L124 -120L128 0Z" fill="#6f9160"/><path d="M-62 -128Q0 -162 72 -164L74 -140Q10 -134 -52 -116Z" fill="#3f9bd6"/><path d="M-72 -140H-58L-48 -98H-82Z" fill="#d4cec0" stroke="#9e9686" stroke-width="2"/>`,
+ pipe:(s,ctx,on,small)=>small?`<path d="M-44 -64H0Q22 -64 22 -40V0" stroke="#5d6d74" stroke-width="12" fill="none"/>`:
+  `<path d="M808 152C760 160 718 196 662 214" stroke="#5d6d74" stroke-width="12" fill="none" stroke-linecap="round"/>${on?`<path d="M808 152C760 160 718 196 662 214" stroke="#9fdcfb" stroke-width="5" fill="none" stroke-dasharray="10 12">${still?'':'<animate attributeName="stroke-dashoffset" from="44" to="0" dur=".8s" repeatCount="indefinite"/>'}</path>`:''}`,
+ coalstore:()=>`<path d="M-62 0Q-40 -58 -5 -56Q35 -62 62 0Z" fill="#2a2c2e"/><path d="M-30 -30l8 -6 7 5M10 -38l8 -5 7 6" stroke="#5b6064" stroke-width="3" fill="none"/>`,
+ furnace:()=>`<rect x="-55" y="-104" width="110" height="104" fill="#b8573c"/><path d="M-55 -78H55M-55 -52H55M-55 -26H55" stroke="#9c4630" stroke-width="2"/><rect x="-26" y="-52" width="52" height="40" rx="4" fill="#2b1a14"/><path d="M0 -14C-14 -14 -16 -26 -8 -38C-6 -32 -3 -30 -1 -32C-2 -38 2 -44 6 -47C5 -38 14 -32 12 -24C11 -18 7 -14 0 -14Z" fill="#ffb02e"/><rect x="-44" y="-138" width="88" height="34" rx="17" fill="#a7b6bd" stroke="#6d8088" stroke-width="2"/><path d="M0 -132c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="#3f9bd6"/>`,
+ chimney:(s,ctx,on)=>`<path d="M-15 0L-9 -200H9L15 0Z" fill="#c4cfd3" stroke="${grey}" stroke-width="2"/><path d="M-11 -172H11M-12 -142H12" stroke="#d9534f" stroke-width="9"/>${on?'<circle cx="6" cy="-214" r="10" fill="#b7bec2" opacity=".85"/><circle cx="22" cy="-228" r="13" fill="#c9cfd2" opacity=".65"/><circle cx="42" cy="-240" r="15" fill="#d9dee0" opacity=".45"/>':''}`,
+ gaspipe:(s,ctx,on,small)=>`<circle cx="20" cy="-60" r="38" fill="#e6ecee" stroke="${grey}" stroke-width="2"/><path d="M0 -24V0M40 -24V0" stroke="${grey}" stroke-width="4"/>${small?'':'<path d="M-16 -24H-105" stroke="#f0b429" stroke-width="10"/><circle cx="-60" cy="-24" r="9" fill="none" stroke="#d9534f" stroke-width="4"/>'}`,
+ mirrors:(s,ctx,on,small)=>small?mirror(-25,0)+mirror(25,0):'',
+ tower:(s,ctx)=>`<path d="M-13 0L-8 -185H8L13 0Z" fill="#e4e9eb" stroke="#9aa7ab" stroke-width="2"/><rect x="-18" y="-212" width="36" height="28" rx="4" fill="${ctx.has('mirrors')?'#ffd23f':'#9aa7ab'}" stroke="#9aa7ab" stroke-width="2"/>`
+};
+const field=[[830,222],[890,222],[950,222],[800,250],[860,250],[920,250],[978,250]];
+const bgs={
+ wind:{sky:['#8fd3f0','#e3f6fc'],gr:'#86c06b',extra:`<path d="M720 60h90a14 14 0 1 0-14-14M760 90h110a14 14 0 1 1-14 14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M0 ${G}Q200 200 420 ${G}Q650 190 1000 ${G}V340H0Z" fill="#9ccc7f"/>`},
+ hydro:{sky:['#8fd3f0','#e3f6fc'],gr:'#86c06b',extra:''},
+ coal:{sky:['#a9c3d0','#e6eef2'],gr:'#9aa58c',extra:`<path d="M960 ${G-6}H1000V${G}H960Z" fill="#4f8fbf"/>`},
+ gas:{sky:['#9fcfe6','#eaf5fa'],gr:'#a3b38e',extra:`<rect x="975" y="${G-8}" width="25" height="8" fill="#4f8fbf"/>`},
+ solar:{sky:['#ffd98a','#fff4d6'],gr:'#e7c98a',extra:`<circle cx="940" cy="52" r="30" fill="#ffc93c"/><circle cx="940" cy="52" r="44" fill="#ffc93c" opacity=".25"/>`}};
+function city(lit){
+  const H=[[40,62,70],[112,54,96],[176,58,64]];
+  return H.map(([x,w,h])=>{let win='';for(let r=0;r<Math.floor((h-20)/20);r++)for(let c=0;c<2;c++)win+=`<rect x="${x-w/2+10+c*(w-30)}" y="${G-h+12+r*20}" width="10" height="10" fill="${lit?'#ffd23f':'#61777d'}"/>`;
+    return `<rect x="${x-w/2}" y="${G-h}" width="${w}" height="${h}" fill="#4a6870"/>${win}`}).join('')+`<text x="108" y="${G+24}" font-family="Rubik" font-size="16" font-weight="700" fill="#2b4a50" text-anchor="middle">השכונה</text>`;
+}
+/* placed: parts standing in the station; yard: picked but not placed; bad: yard items marked wrong */
+function scene(s,placed,yard,bad,on,noYard){
+  const b=bgs[s.id],p=s.pos,has=k=>placed.has(k);
+  $('sceneBox').style.background=(noYard?'':'linear-gradient(transparent 85.3%,rgba(0,0,0,.08) 85.3%),')+`linear-gradient(${b.sky[0]},${b.sky[1]} 73.5%,${b.gr} 73.5%)`;
+  let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.sky[0]}"/><stop offset=".735" stop-color="${b.sky[1]}"/></linearGradient></defs>
+   <rect width="1000" height="340" fill="url(#sky)"/>${b.extra}<rect y="${G}" width="1000" height="90" fill="${b.gr}"/>
+   ${noYard?'':`<rect y="${G+40}" width="1000" height="50" fill="#000" opacity=".08"/><text x="14" y="${G+72}" text-anchor="end" font-family="Rubik" font-size="15" font-weight="700" fill="#33474c" opacity=".75">חצר הבנייה</text>`}`;
+  /* connectors */
+  if(has('coalstore')&&has('furnace'))h+=`<path d="M862 238L826 176" stroke="#6b5a4a" stroke-width="7"/>`;
+  if(has('furnace')&&has('turb'))h+=`<path d="M726 120H662Q646 120 646 136V196H618" stroke="${grey}" stroke-width="7" fill="none"/>`;
+  if(has('tower')&&has('turb'))h+=`<path d="M650 62V206H598" stroke="${grey}" stroke-width="6" fill="none"/>`;
+  if(has('turb')&&has('gen')&&!['wind','hydro'].includes(s.id))h+=`<path d="M${p.gen+30} 226H${p.turb-56}" stroke="#3d4b50" stroke-width="7"/>`;
+  if(has('mirrors')&&has('tower'))h+=field.map(([x,y])=>`<path d="M${x} ${y-22}L${p.tower} 52" stroke="#ffe07a" stroke-width="${on?3:2}" opacity=".7"/>`).join('');
+  if(has('lines')){const lx=p.lines;h+=`<path d="M${lx-42} 110Q${(lx+170)/2} 160 190 ${G-58}" stroke="#33474c" stroke-width="2" fill="none"/>`;
+    if(has('gen')){const g=s.id==='wind'?[p.turb+8,G-4]:s.id==='hydro'&&has('turb')?[p.gen,G-120]:[p.gen,G-50];
+      h+=`<path d="M${lx+42} 110Q${(lx+42+g[0])/2} ${Math.max(110,g[1])+30} ${g[0]} ${g[1]}" stroke="#33474c" stroke-width="2" fill="none"/>`}}
+  /* station parts */
+  if(has('mirrors'))h+=field.map(([x,y])=>mirror(x,y)).join('');
+  if(has('pipe'))h+=D.pipe(s,placed,on,false);
+  for(const k of s.parts)if(has(k)&&p[k])h+=`<g transform="translate(${p[k]},${G})">${D[k](s,placed,on,false)}</g>`;
+  h+=city(on);
+  /* yard */
+  [...yard].forEach((k,i)=>{const x=900-i*110;
+    h+=`<g transform="translate(${x},${G+82}) scale(.42)">${D[k](s,new Set(),false,true)}</g>`;
+    if(bad.has(k))h+=`<g transform="translate(${x+28},${G+24})"><circle r="13" fill="#d23a2f"/><path d="M-6 -6L6 6M6 -6L-6 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>`;});
+  $('scene').innerHTML=h;
+}
+
+
+function town(){
+  const xs=[20,138,256,374,492],hs=[120,150,105,140,125];
+  $('town').innerHTML=`<rect x="0" y="200" width="600" height="30" class="gnd"/>`+
+  S.map((s,i)=>{const x=xs[i],h=hs[i],y=200-h,lit=done[s.id]?'lit':'';
+   let w='';for(let r=0;r<Math.floor((h-20)/22);r++)for(let c=0;c<3;c++)w+=`<rect class="win" x="${x+12+c*24}" y="${y+14+r*22}" width="14" height="12" rx="2"/>`;
+   return `<g class="${lit}"><rect class="bld" x="${x}" y="${y}" width="88" height="${h}" rx="4"/>${w}</g><text class="tag" x="${x+44}" y="${y-8}">שכונה ${i+1}</text>`}).join('');
+}
+function home(){
+  town();
+  $('missions').innerHTML=S.map(s=>`<button class="mis ${done[s.id]?'done':''}" data-s="${s.id}">${ico(s.ic)}<h3>${s.n}</h3>${done[s.id]?stars(done[s.id]):'<small>עדיין לא הושלמה</small>'}</button>`).join('');
+  show('home');
+}
+function show(id){for(const x of['cover','home','build','quiz'])$(x).hidden=x!==id;document.body.classList.toggle('inbuild',id==='build');document.body.classList.toggle('incover',id==='cover');window.scrollTo({top:0})}
+function toast(html){const t=$('toast');if(!html){t.hidden=true;return}t.innerHTML=`<button class="x" aria-label="סגירה" data-x>×</button>${html}`;t.hidden=false}
+function phase(n){
+  ['p1','p2','p3'].forEach((p,i)=>$(p).hidden=i+1!==n);
+  $('steps').innerHTML=['רכיבים','שרשרת האנרגיה','יתרונות וחסרונות'].map((t,i)=>`<span class="stp ${i+1===n?'on':i+1<n?'ok':''}">${i+1}. ${t}</span>`).join('');
+  toast();
+}
+
+/* ---------- phase 1: parts ---------- */
+let cur,picked,placed,bad,pool1,mistakes,slots,etype,verbs,src,tray,lastMarks,cards,where,sel,pcMarks;
+function open(id){
+  cur=S.find(s=>s.id===id);mistakes=0;picked=[];placed=new Set();bad=new Set();
+  pool1=shuf([...cur.parts,...cur.wrong]);
+  $('bTitle').textContent=cur.n;$('bBrief').textContent=cur.brief;
+  $('r1').hidden=true;$('check1').hidden=false;
+  show('build');phase(1);draw1();
+}
+function draw1(){
+  scene(cur,placed,picked.filter(k=>!placed.has(k)),bad,false);
+  $('pgrid').innerHTML=pool1.map(k=>`<button class="chip ${placed.has(k)?'ok':bad.has(k)?'bad':''}" data-p="${k}" aria-pressed="${picked.includes(k)}">${ico(P[k][1])}${P[k][0]}</button>`).join('');
+}
+$('pgrid').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!$('r1').hidden)return;const k=b.dataset.p;
+  if(picked.includes(k)){picked=picked.filter(x=>x!==k);placed.delete(k);bad.delete(k)}else picked.push(k);
+  toast();draw1()});
+$('check1').addEventListener('click',()=>{
+  if(!picked.length){toast('עוד לא בחרתם אף רכיב.');return}
+  for(const k of picked){if(cur.parts.includes(k))placed.add(k);else bad.add(k)}
+  const miss=cur.parts.filter(k=>!placed.has(k)),wrong=[...bad];
+  draw1();
+  if(!wrong.length&&!miss.length){toast();$('check1').hidden=true;
+    $('r1').innerHTML=`<div class="txt"><h3>התחנה בנויה!</h3><p>כל הרכיבים במקום. עכשיו נבנה את שרשרת האנרגיה.</p></div><button class="btn" id="go2">לשלב 2: שרשרת האנרגיה</button>`;$('r1').hidden=false;return}
+  mistakes++;const h=[];
+  wrong.forEach(k=>h.push(`<b>${P[k][0]}</b> לא שייך לתחנה הזאת. הוציאו אותו מחצר הבנייה.`));
+  if(miss.length)h.push(`חסר${miss.length>1?'ים עוד '+miss.length+' רכיבים':' עוד רכיב אחד'}. הסתכלו על הציור: מה עוד צריך כדי שהתחנה תפעל?`);
+  toast(`<b>עוד לא.</b><ul>${h.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+});
+
+/* ---------- phase 2: energy chain ---------- */
+function start2(){
+  const n=cur.chain.length;slots=Array(n).fill(null);etype=Array(n).fill('');verbs=Array(n).fill(0);src='';lastMarks=null;
+  tray=shuf([...cur.chain.map(c=>c[0]),...cur.extra]);
+  $('w2').hidden=false;$('r2').hidden=true;phase(2);draw2();
+}
+const arrowSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>';
+function arrowBox(j,m){return `<div class="arrow" style="--d:${(j+1)*.35-.17}s">${arrowSvg}<button class="verb ${verbs[j]?'set':''} ${m.v[j]||''}" data-v="${j}" aria-label="עוברת או הופכת, חץ ${j+1}">${VERB[verbs[j]]}</button></div>`}
+function draw2(m,on){
+  m=m||{c:[],e:[],v:[],s:''};
+  scene(cur,new Set(cur.parts),[],new Set(),!!on,true);
+  $('srcRow').className='src '+(m.s||'');
+  $('src').innerHTML=`<select id="srcSel"><option value="">בחרו…</option>${SRC.map(s=>`<option ${src===s?'selected':''}>${s}</option>`).join('')}</select>`;
+  const n=slots.length;let h='';
+  for(let i=0;i<n;i++){
+    const k=slots[i],col=etype[i]?EN[etype[i]][1]:'';
+    if(i)h+=arrowBox(i-1,m);
+    h+=`<div class="slot ${m.c[i]||''} ${m.e[i]||''}" style="--d:${i*.35}s">
+      <button class="part ${k?'full':''}" data-i="${i}" aria-label="${k?O[k].n+' — הקישו להחזרה':'משבצת ריקה '+(i+1)}">${k?ico(O[k].ic)+`<span>${O[k].n}</span>`:`<span class="num">${i+1}</span>`}</button>
+      <select data-e="${i}" aria-label="סוג האנרגיה בכרטיס ${i+1}" style="${col?`border-color:${col};box-shadow:inset -6px 0 0 ${col}`:''}"><option value="">סוג אנרגיה?</option>${Object.entries(EN).filter(([v])=>v!=='elec').map(([v,[t]])=>`<option value="${v}" ${etype[i]===v?'selected':''}>${t.replace(/^אנרגיית |^אנרגיה /,'')}</option>`).join('')}</select></div>`;
+  }
+  h+=arrowBox(n-1,m)+`<div class="slot" style="--d:${n*.35}s"><div class="part fixed">${ico('bolt')}<span>אנרגיה חשמלית</span></div></div>`;
+  $('chain').classList.toggle('flow',!!on);$('chain').innerHTML=h;
+  const used=new Set(slots.filter(Boolean));
+  $('tray').innerHTML=tray.filter(k=>!used.has(k)).map(k=>`<button class="chip" data-k="${k}">${ico(O[k].ic)}${O[k].n}</button>`).join('')||'<span class="brief">כל הכרטיסים בשרשרת. השלימו סוגי אנרגיה וחצים, ולחצו על "הפעלת התחנה".</span>';
+}
+const locked=()=>!$('r2').hidden;
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=slots.indexOf(null);
+  if(i<0){toast('השרשרת מלאה. הקישו על כרטיס בשרשרת כדי להחזיר אותו למחסן.');return}
+  slots[i]=b.dataset.k;toast();draw2()});
+$('chain').addEventListener('click',e=>{if(locked())return;
+  const v=e.target.closest('.verb');if(v){const j=+v.dataset.v;verbs[j]=verbs[j]%2+1;draw2();return}
+  const b=e.target.closest('button.part');if(b){const i=+b.dataset.i;if(slots[i]){slots[i]=null;draw2()}}});
+$('chain').addEventListener('change',e=>{const s=e.target.closest('select');if(!s||locked())return;etype[+s.dataset.e]=s.value;draw2()});
+$('src').addEventListener('change',e=>{if(locked())return;src=e.target.value;draw2()});
+$('clear').addEventListener('click',()=>{slots.fill(null);etype.fill('');verbs.fill(0);src='';toast();draw2()});
+$('check').addEventListener('click',()=>{
+  if(!src||slots.includes(null)||etype.includes('')||verbs.includes(0)){toast('השרשרת עוד לא מוכנה: בחרו מקור אנרגיה, מלאו את כל המשבצות, בחרו סוג אנרגיה בכל כרטיס, ובחרו "עוברת" או "הופכת" בכל חץ.');return}
+  const n=slots.length,ids=cur.chain.map(c=>c[0]),want=[...cur.chain.map(c=>c[1]),'elec'],h=[],m={c:[],e:[],v:[],s:''};
+  m.s=src===cur.src?'okc':'badc';if(src!==cur.src)h.push(`בדקו שוב את <b>מקור האנרגיה</b>: מה נותן לתחנה הזאת את האנרגיה?`);
+  slots.forEach((k,i)=>{
+    if(k!==ids[i]){m.c[i]='badc';
+      h.push(ids.includes(k)?`הכרטיס <b>${O[k].n}</b> שייך לשרשרת, אבל לא במקום ${i+1}. מה קורה לפניו ומה אחריו?`:`הכרטיס <b>${O[k].n}</b> לא שייך לשרשרת של התחנה הזאת.`);return}
+    m.c[i]='okc';
+    if(etype[i]!==want[i]){m.e[i]='bade';h.push(`<b>${O[k].n}</b> במקום הנכון, אבל איזו אנרגיה יש ${O[k].of}?`)}else m.e[i]='oke';
+  });
+  for(let j=0;j<n;j++){const ok=(want[j]===want[j+1]?1:2);
+    if(m.c[j]==='okc'&&(j+1===n||m.c[j+1]==='okc')){if(verbs[j]===ok)m.v[j]='oke';else{m.v[j]='bade';h.push(`חץ ${j+1}: האם סוג האנרגיה נשאר אותו דבר (עוברת) או משתנה (הופכת)?`)}}}
+  if(h.length){mistakes++;draw2(m);toast(`<b>התחנה עדיין לא פועלת.</b> המפקחת מצאה ${h.length} ${h.length>1?'בעיות':'בעיה'}:<ul>${h.slice(0,5).map(x=>`<li>${x}</li>`).join('')}</ul>`);return}
+  toast();draw2(m,true);
+  let sent=`<b>${cur.src}:</b> `;
+  cur.chain.forEach(([k,t],i)=>{sent+=(i?` <u>${want[i-1]===t?'עוברת':'הופכת'}</u> ל`:'')+`<b style="color:${EN[t][1]}">${EN[t][0]}</b> ${O[k].of}`});
+  sent+=` <u>הופכת</u> ל<b style="color:${EN.elec[1]}">אנרגיה חשמלית</b>.`;
+  $('w2').hidden=true;
+  $('r2').innerHTML=`<div class="txt"><h3>התחנה פועלת!</h3><p class="sentence">${sent}</p>${cur.note?`<p class="sentence">${cur.note}</p>`:''}</div><button class="btn" id="go3">לשלב 3: יתרונות וחסרונות</button>`;
+  $('r2').hidden=false;
+});
+
+/* ---------- phase 3: pros & cons ---------- */
+function start3(){
+  cards=shuf([...cur.pc.pro,...cur.pc.con,...cur.pc.no]);where={};cards.forEach(k=>where[k]='deck');sel=null;pcMarks={};
+  $('w3').hidden=false;$('r3').hidden=true;phase(3);scene(cur,new Set(cur.parts),[],new Set(),true,true);draw3();
+}
+const truth=k=>cur.pc.pro.includes(k)?'pro':cur.pc.con.includes(k)?'con':'no';
+const chip3=k=>`<button class="chip ${pcMarks[k]||''} ${sel===k?'pick':''}" data-c="${k}" draggable="true">${T[k]}</button>`;
+function draw3(){
+  const inDeck=cards.filter(k=>where[k]==='deck');
+  $('deck').innerHTML=inDeck.map(chip3).join('');$('deck').hidden=!inDeck.length;
+  $('bins').innerHTML=BINS.map(([id,t,c])=>`<div class="bin ${sel?'ready':''}" data-bin="${id}" role="button" tabindex="0" aria-label="${t}"><h3><i class="dot" style="background:${c}"></i>${t}</h3><div class="list">${cards.filter(k=>where[k]===id).map(chip3).join('')}</div></div>`).join('');
+}
+function move3(k,to){where[k]=to;delete pcMarks[k];sel=null;toast();draw3()}
+$('p3').addEventListener('click',e=>{if(!$('r3').hidden)return;
+  const c=e.target.closest('[data-c]'),bin=e.target.closest('[data-bin]');
+  if(c){const k=c.dataset.c;
+    if(where[k]!=='deck'&&sel!==k){move3(k,'deck');return}
+    sel=sel===k?null:k;draw3();return}
+  if(bin&&sel)move3(sel,bin.dataset.bin);
+});
+$('p3').addEventListener('keydown',e=>{const bin=e.target.closest('.bin');if(bin&&sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();move3(sel,bin.dataset.bin)}});
+$('p3').addEventListener('dragstart',e=>{const c=e.target.closest('[data-c]');if(c){e.dataTransfer.setData('text/plain',c.dataset.c);sel=null}});
+$('p3').addEventListener('dragover',e=>{if(e.target.closest('[data-bin]'))e.preventDefault()});
+$('p3').addEventListener('drop',e=>{const bin=e.target.closest('[data-bin]');const k=e.dataTransfer.getData('text/plain');if(bin&&T[k]){e.preventDefault();move3(k,bin.dataset.bin)}});
+$('check3').addEventListener('click',()=>{
+  if(cards.some(k=>where[k]==='deck')){toast('עוד לא מיינתם את כל המשפטים.');return}
+  const h=[];pcMarks={};
+  for(const k of cards){const t=truth(k),w=where[k];
+    if(t===w){pcMarks[k]='ok';continue}
+    pcMarks[k]='bad';
+    if(t==='no')h.push(`"${T[k]}": האם זה בכלל נכון לגבי ${cur.n}?`);
+    else if(w==='no')h.push(`"${T[k]}": זה כן נכון לגבי ${cur.n}. האם זה טוב או רע?`);
+    else h.push(`"${T[k]}": זה יתרון או חיסרון? חשבו אם זה טוב לעיר או רע לה.`);}
+  draw3();
+  if(h.length){mistakes++;toast(`<b>ראש העיר ביקש לתקן ${h.length} ${h.length>1?'משפטים':'משפט'}:</b><ul>${h.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`);return}
+  const sc=mistakes===0?3:mistakes<=2?2:1;done[cur.id]=Math.max(done[cur.id]||0,sc);save();
+  const nx=S.find(s=>!done[s.id]);
+  $('w3').hidden=true;
+  $('r3').innerHTML=`<div class="txt"><h3>הדו״ח מושלם, ושכונה ${S.indexOf(cur)+1} מוארת! ${stars(sc)}</h3><p>${cur.n}: ${cur.pc.pro.length} יתרונות ו־${cur.pc.con.length} חסרונות.</p></div>${nx?`<button class="btn" data-s="${nx.id}">לתחנה הבאה: ${nx.n}</button>`:'<button class="btn hot" id="toQuiz2">כל העיר מוארת! לאירועי החירום</button>'}<button class="btn alt" data-home>חזרה לעיר</button>`;
+  $('r3').hidden=false;
+});
+
+/* ---------- quiz ---------- */
+const Q=[
+ {ev:'בצורת',q:'השנה כמעט לא ירד גשם, והמפל כמעט התייבש. איזו תחנה תייצר פחות חשמל?',o:['התחנה ההידרואלקטרית','טורבינת הרוח','התחנה הגזית'],a:0,w:'פחות מים במפל = פחות אנרגיית גובה שהופכת לאנרגיית תנועה של המים.'},
+ {ev:'יום ללא רוח',q:'אוויר שקט ואין משב רוח בכל העיר. איזו תחנה נעצרת?',o:['התחנה הפחמית','טורבינת הרוח','התחנה הסולארית'],a:1,w:'בלי רוח אין אנרגיית תנועה של הרוח שתעבור לטורבינה.'},
+ {ev:'לילה',q:'השמש שקעה. איזו תחנה מפסיקה לקבל אנרגיה ממקור האנרגיה שלה?',o:['התחנה הסולארית','התחנה הגזית','התחנה ההידרואלקטרית'],a:0,w:'בלילה אין אור שמש שהמראות יכוונו אל המגדל, ולכן אין אנרגיה סולרית.'},
+ {ev:'סערה בים',q:'ספינות הפחם לא יכולות להגיע לנמל. איזו תחנה בסכנה?',o:['התחנה הגזית','התחנה הפחמית','טורבינת הרוח'],a:1,w:'ישראל מייבאת פחם בספינות. בלי פחם אבן אין אנרגיה כימית של שריפת הפחם.'},
+ {ev:'תקלה בצינור',q:'צינור הגז מהים נסגר לתיקון. איזו תחנה נעצרת?',o:['התחנה הגזית','התחנה הסולארית','התחנה ההידרואלקטרית'],a:0,w:'הגז הטבעי הוא מקור האנרגיה של התחנה הגזית.'},
+ {ev:'עוברת או הופכת?',q:'אנרגיית תנועה של הטורבינה ___ לאנרגיית תנועה של המגנט במחולל.',o:['עוברת','הופכת'],a:0,w:'סוג האנרגיה לא השתנה, זו אנרגיית תנועה לפני ואחרי, ולכן היא עוברת.'},
+ {ev:'עוברת או הופכת?',q:'אנרגיית גובה של המפל ___ לאנרגיית תנועה של המים.',o:['עוברת','הופכת'],a:1,w:'סוג האנרגיה השתנה, מגובה לתנועה, ולכן היא הופכת.'},
+ {ev:'עוברת או הופכת?',q:'אנרגיית חום של המים ___ לאנרגיית תנועה של הקיטור.',o:['עוברת','הופכת'],a:1,w:'מחום לתנועה: סוג האנרגיה השתנה, ולכן היא הופכת.'},
+ {ev:'שאלת מהנדסים',q:'איזה שלב נמצא בסוף השרשרת בכל חמש התחנות?',o:['אנרגיית חום של המים הופכת לתנועה','אנרגיית תנועה של המגנט במחולל הופכת לאנרגיה חשמלית','אנרגיה כימית הופכת לחום'],a:1,w:'בכל התחנות הטורבינה מסובבת את המגנט במחולל, ואנרגיית התנועה שלו הופכת לאנרגיה חשמלית.'},
+ {ev:'שאלת מהנדסים',q:'מה תפקיד המראות בתחנה הסולארית?',o:['הן מייצרות חשמל','הן מכוונות את אור השמש אל המגדל','הן מקררות את הקיטור'],a:1,w:'המראות מכוונות את אור השמש אל המגדל, ושם האנרגיה הסולרית הופכת לאנרגיית חום של המים.'},
+ {ev:'ישיבת מועצת העיר',q:'מה היתרון המשותף לתחנות הרוח, המים והשמש?',o:['ניצולת אנרגיה גבוהה','משאב מתחדש שלא מזהם','קל להפעיל אותן בכל שעה'],a:1,w:'רוח, מים זורמים ושמש לא נגמרים, ואין בתחנות האלה שריפה שמזהמת את האוויר.'},
+ {ev:'ישיבת מועצת העיר',q:'מה החיסרון המשותף לתחנות הרוח, המים והשמש?',o:['תופסות שטח רחב מאוד ופוגעות בנוף','מזהמות את האוויר','צריך לייבא את המשאב'],a:0,w:'כדי לייצר מספיק חשמל צריך הרבה טורבינות או הרבה מראות, וגם ניצולת האנרגיה שלהן נמוכה יחסית.'},
+ {ev:'ישיבת מועצת העיר',q:'איזו תחנה נותנת לישראל עצמאות אנרגטית, כי המשאב נמצא אצלנו?',o:['התחנה הפחמית','התחנה הגזית','אף אחת מהן'],a:1,w:'לישראל יש גז טבעי בים, והיא אפילו מוכרת ממנו למדינות אחרות. את הפחם צריך לייבא.'},
+ {ev:'ישיבת מועצת העיר',q:'מה היתרון של התחנות הפחמית והגזית על פני תחנות הרוח והשמש?',o:['הן לא מזהמות','המשאב שלהן לא נגמר','ניצולת אנרגיה גבוהה, ואפשר להפעיל אותן בכל שעה'],a:2,w:'הן לא תלויות ברוח או בשמש, ומנצלות היטב את האנרגיה. אבל הן מזהמות, והמשאב שלהן מתכלה.'}];
+let qi,qs;
+function quiz(){qi=0;qs=0;askQ();show('quiz')}
+function askQ(){
+  $('qbar').style.width=(qi/Q.length*100)+'%';
+  if(qi>=Q.length){$('qbox').innerHTML=`<div class="q"><h3>סיימתם! ${qs} מתוך ${Q.length} תשובות נכונות</h3><p>${qs>=12?'מהנדסים מעולים, העיר בידיים טובות.':'כדאי לחזור לתחנות ולבדוק שוב.'}</p><div class="row"><button class="btn" id="again">עוד פעם</button><button class="btn alt" data-home>חזרה לעיר</button></div></div>`;return}
+  const x=Q[qi];
+  $('qbox').innerHTML=`<div class="q"><span class="ev">${x.ev}</span><h3>${x.q}</h3><div class="opts">${x.o.map((t,i)=>`<button class="opt" data-o="${i}">${t}</button>`).join('')}</div><div id="why" aria-live="polite"></div></div>`;
+}
+$('qbox').addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o&&!o.disabled){const x=Q[qi],c=+o.dataset.o===x.a;if(c)qs++;
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.o===x.a)b.classList.add('right')});
+    if(!c)o.classList.add('wrong');
+    $('why').innerHTML=`<p class="why"><b>${c?'נכון!':'לא בדיוק.'}</b> ${x.w}</p><button class="btn" id="nextQ">${qi<Q.length-1?'לאירוע הבא':'לתוצאות'}</button>`;return}
+  if(e.target.id==='nextQ'){qi++;askQ()}
+  if(e.target.id==='again')quiz();
+});
+
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-s]');if(s){open(s.dataset.s);return}
+  if(e.target.closest('[data-home]'))home();
+  if(e.target.closest('[data-x]'))toast();
+  if(e.target.closest('[data-fs]')){try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
+  if(e.target.id==='toQuiz2')quiz();
+  if(e.target.id==='go2')start2();
+  if(e.target.id==='go3')start3();
+});
+if(!document.fullscreenEnabled)document.querySelectorAll('[data-fs]').forEach(b=>b.hidden=true);
+$('goQuiz').addEventListener('click',quiz);
+$('reset').addEventListener('click',()=>{done={};save();home()});
+$('start').addEventListener('click',home);
+{const w=S[0],b=bgs.wind;
+ $('coverArt').innerHTML=`<defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.sky[0]}"/><stop offset=".735" stop-color="${b.sky[1]}"/></linearGradient></defs><rect width="1000" height="340" fill="url(#csky)"/>${b.extra}<rect y="${G}" width="1000" height="90" fill="${b.gr}"/>`+
+  `<path d="M358 110Q274 160 190 ${G-58}" stroke="#33474c" stroke-width="2" fill="none"/><path d="M442 110Q550 150 658 ${G-4}" stroke="#33474c" stroke-width="2" fill="none"/>`+
+  `<g transform="translate(400,${G})">${D.lines()}</g><g transform="translate(650,${G})">${D.turb(w,new Set(['gen']),true)}</g><g transform="translate(860,${G}) scale(.6)">${D.turb(w,new Set(['gen']),true)}</g>`+city(true);}
+document.body.classList.add('incover');
+}
+</script>
+</body>
+</html>

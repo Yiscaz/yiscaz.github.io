@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>מרוץ מילות הקישור - גרסה למובייל</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+        .font-800 { font-weight: 800; }
+        .card-shadow {
+            box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .word-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .category-btn {
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .category-btn:active {
+            transform: scale(0.95);
+        }
+        .progress-bar {
+            transition: width 0.4s ease;
+        }
+        @keyframes success-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); background-color: #dcfce7; }
+            100% { transform: scale(1); }
+        }
+        .success-flash {
+            animation: success-pulse 0.4s ease;
+        }
+        @keyframes error-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .error-flash {
+            animation: error-shake 0.4s ease;
+            background-color: #fee2e2 !important;
+        }
+        /* Mobile Specific Overrides to prevent scrolling */
+        @media (max-width: 639px) {
+            .game-wrapper { padding: 8px; }
+            #active-word { font-size: 2rem; }
+            .category-btn { padding: 10px 6px; font-size: 0.85rem; }
+            .word-card { padding: 1.5rem !important; margin-bottom: 1rem !important; }
+        }
+    </style>
+</head>
+<body class="p-2 md:p-8">
+
+    <!-- Header & Stats -->
+    <div id="game-header" class="max-w-xl mx-auto mb-2 flex justify-between items-center bg-white p-3 rounded-xl card-shadow border-b-2 border-blue-400 hidden">
+        <div class="text-right">
+            <h1 class="text-sm md:text-lg font-800 text-blue-600 leading-none"><span id="header-name"></span></h1>
+            <p id="stage-desc" class="text-gray-400 font-bold text-[10px] mt-0.5">שלב 1: מיון</p>
+        </div>
+        <div class="flex gap-3 text-xs md:text-sm font-bold">
+            <div class="text-orange-500">🏆 <span id="score">0</span></div>
+            <div class="text-blue-500">⏰ <span id="timer">180</span></div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <main id="game-container" class="max-w-xl mx-auto game-wrapper">
+        
+        <!-- Login Screen -->
+        <div id="login-screen" class="bg-white p-6 rounded-2xl card-shadow text-center">
+            <h2 class="text-2xl font-bold mb-3 text-blue-700">שלום! 👋</h2>
+            <p class="text-md mb-6 text-gray-600">בואו נתחיל במרוץ מילות הקישור</p>
+            
+            <div class="max-w-sm mx-auto space-y-4 text-right">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-1 text-sm">איך קוראים לך?</label>
+                    <input type="text" id="player-name" placeholder="הכנס/י שם..." class="w-full p-3 border-2 border-gray-100 rounded-xl focus:border-blue-300 focus:outline-none text-md text-center">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="setGender('boy')" id="btn-boy" class="gender-btn border-2 border-gray-100 p-3 rounded-xl flex flex-col items-center gap-1">
+                        <span class="text-2xl">👦</span>
+                        <span class="text-sm font-bold">אני בן</span>
+                    </button>
+                    <button onclick="setGender('girl')" id="btn-girl" class="gender-btn border-2 border-gray-100 p-3 rounded-xl flex flex-col items-center gap-1">
+                        <span class="text-2xl">👧</span>
+                        <span class="text-sm font-bold">אני בת</span>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="validateAndStart()" class="mt-8 w-full bg-blue-500 text-white font-800 py-3.5 rounded-xl text-lg shadow-md active:scale-95 transition-transform">למשחק! 🚀</button>
+        </div>
+
+        <!-- Stage 1: Compact Layout -->
+        <div id="stage1" class="hidden space-y-2">
+            <div class="bg-white p-4 rounded-2xl card-shadow text-center">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-[10px] font-bold text-gray-400">התקדמות: <span id="s1-progress-text">1</span>/15</span>
+                    <div class="flex-1 mx-3 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="s1-progress-bar" class="h-full bg-blue-400 progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Current Word Display - Compact -->
+                <div id="current-word-display" class="word-card bg-blue-50 border-2 border-blue-100 p-6 rounded-xl mb-4">
+                    <span id="active-word" class="text-3xl md:text-5xl font-800 text-blue-700"></span>
+                </div>
+
+                <!-- Categories Grid - 2 columns on mobile to save height -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 gap-2">
+                    <button onclick="handleCategorySelect('cause')" class="category-btn p-3 bg-blue-50 text-blue-800 font-bold rounded-xl border border-blue-200 flex flex-col items-center justify-center gap-1">
+                        <span class="text-lg">💡</span>
+                        <span>סיבה ותוצאה</span>
+                    </button>
+                    <button onclick="handleCategorySelect('contrast')" class="category-btn p-3 bg-red-50 text-red-800 font-bold rounded-xl border border-red-200 flex flex-col items-center justify-center gap-1">
+                        <span class="text-lg">↔️</span>
+                        <span>ניגוד</span>
+                    </button>
+                    <button onclick="handleCategorySelect('addition')" class="category-btn p-3 bg-green-50 text-green-800 font-bold rounded-xl border border-green-200 flex flex-col items-center justify-center gap-1">
+                        <span class="text-lg">➕</span>
+                        <span>הוספה</span>
+                    </button>
+                    <button onclick="handleCategorySelect('time')" class="category-btn p-3 bg-purple-50 text-purple-800 font-bold rounded-xl border border-purple-200 flex flex-col items-center justify-center gap-1">
+                        <span class="text-lg">⏰</span>
+                        <span>זמן</span>
+                    </button>
+                    <button onclick="handleCategorySelect('purpose')" class="category-btn p-3 bg-yellow-50 text-yellow-800 font-bold rounded-xl border border-yellow-200 flex flex-col items-center justify-center gap-1">
+                        <span class="text-lg">🎯</span>
+                        <span>מטרה</span>
+                    </button>
+                    <button onclick="handleCategorySelect('condition')" class="category-btn p-3 bg-pink-50 text-pink-800 font-bold rounded-xl border border-pink-200 flex flex-col items-center justify-center gap-1">
+                        <span class="text-lg">❓</span>
+                        <span>תנאי</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 2: Sentences -->
+        <div id="stage2" class="hidden">
+            <div class="bg-white p-5 rounded-2xl card-shadow">
+                <div class="mb-3 flex justify-between items-center gap-2">
+                    <span class="text-[10px] font-bold text-gray-400">שאלה <span id="current-q">1</span> מתוך 15</span>
+                    <div class="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="q-progress" class="progress-bar bg-blue-500 h-full" style="width: 6.6%"></div>
+                    </div>
+                </div>
+                
+                <div id="question-area" class="text-center py-2">
+                    <p id="sentence-text" class="text-lg font-bold mb-5 text-gray-800 leading-tight"></p>
+                    <div id="options-grid" class="grid grid-cols-1 gap-2">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback UI -->
+        <div id="feedback" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-5 py-2 rounded-full text-white font-bold opacity-0 transition-opacity pointer-events-none z-50 text-sm shadow-lg">
+            הודעה
+        </div>
+
+        <!-- Final Screen -->
+        <div id="final-screen" class="hidden bg-white p-8 rounded-2xl card-shadow text-center">
+            <div class="text-5xl mb-3">🏆</div>
+            <h2 id="final-title" class="text-xl font-bold mb-3 text-blue-700"></h2>
+            <div class="bg-blue-50 p-5 rounded-xl mb-6">
+                <p class="text-2xl font-800 text-blue-600">ניקוד: <span id="final-score">0</span></p>
+                <p id="time-bonus-text" class="text-green-600 font-bold mt-1 text-xs"></p>
+            </div>
+            <button onclick="restartGame()" class="w-full bg-green-500 text-white font-800 py-3 rounded-xl text-md shadow-md">שוב? 🔄</button>
+        </div>
+    </main>
+
+    <script>
+        let score = 0;
+        let timeLeft = 180; 
+        let timerInterval;
+        let currentQuestionIdx = 0;
+        let s1CurrentIdx = 0;
+        let playerName = "";
+        let playerGender = ""; 
+        let busy = false;
+        let gameOver = false;
+
+        const stage1Words = [
+            { text: 'לכן', type: 'cause' },
+            { text: 'מכיוון ש', type: 'cause' },
+            { text: 'בעקבות זאת', type: 'cause' },
+            { text: 'בגלל', type: 'cause' }, 
+            { text: 'אבל', type: 'contrast' },
+            { text: 'לעומת זאת', type: 'contrast' },
+            { text: 'אף על פי כן', type: 'contrast' },
+            { text: 'בנוסף', type: 'addition' },
+            { text: 'כמו כן', type: 'addition' },
+            { text: 'לאחר מכן', type: 'time' },
+            { text: 'כאשר', type: 'time' },
+            { text: 'בינתיים', type: 'time' },
+            { text: 'כדי ש', type: 'purpose' },
+            { text: 'למען', type: 'purpose' },
+            { text: 'אם', type: 'condition' }
+        ].sort(() => Math.random() - 0.5);
+
+        const stage2Questions = [
+            { s: "התכוננתי למבחן זמן רב, ___ הצלחתי בו מאוד.", opts: ["לכן", "אבל", "כאשר", "אם"], ans: "לכן" },
+            { s: "נשארנו בבית ___ ירד גשם חזק בחוץ.", opts: ["מכיוון ש", "כדי ש", "בנוסף", "לעומת זאת"], ans: "מכיוון ש" },
+            { s: "המפעל נסגר, ו___ עובדים רבים איבדו את עבודתם.", opts: ["בעקבות זאת", "בגלל", "למען", "בינתיים"], ans: "בעקבות זאת" },
+            { s: "רציתי לקנות גלידה, ___ שכחתי את הארנק בבית.", opts: ["אבל", "כמו כן", "אם", "מכיוון ש"], ans: "אבל" },
+            { s: "אחותי אוהבת לרקוד, ___ אני מעדיף כדורגל.", opts: ["לעומת זאת", "לכן", "בינתיים", "לאחר מכן"], ans: "לעומת זאת" },
+            { s: "היה חם מאוד, ו___ השחקנים לא הפסיקו לרוץ.", opts: ["אף על פי כן", "בנוסף", "למען", "בעקבות זאת"], ans: "אף על פי כן" },
+            { s: "קנינו לחם וחלב, ו___ קנינו עוגה לשבת.", opts: ["בנוסף", "אם", "לכן", "לעומת זאת"], ans: "בנוסף" },
+            { s: "התלמידים ניקו את הכיתה, ו___ הם קישטו אותה.", opts: ["כמו כן", "אף על פי כן", "כאשר", "למען"], ans: "כמו כן" },
+            { s: "הגענו באיחור לבית הספר ___ הפקקים בכביש.", opts: ["בגלל", "אבל", "אם", "בעקבות זאת"], ans: "בגלל" }, 
+            { s: "אכלנו ארוחת ערב, ו___ הלכנו לישון.", opts: ["לאחר מכן", "כדי ש", "מכיוון ש", "לעומת זאת"], ans: "לאחר מכן" },
+            { s: "הילדים שמחו מאוד ___ הם שמעו על הטיול.", opts: ["כאשר", "אם", "לכן", "בגלל"], ans: "כאשר" },
+            { s: "אמא הכינה את האוכל, ו___ אבא ערך את השולחן.", opts: ["בינתיים", "למען", "אף על פי כן", "כמו כן"], ans: "בינתיים" },
+            { s: "למדתי שפות חדשות ___ אוכל לתקשר עם כולם.", opts: ["כדי ש", "אבל", "אם", "לאחר מכן"], ans: "כדי ש" },
+            { s: "החיילים נלחמו בגבורה ___ המדינה שלהם.", opts: ["למען", "כאשר", "בנוסף", "בעקבות זאת"], ans: "למען" },
+            { s: "תצליח במשימה רק ___ תעבוד בשיתוף פעולה.", opts: ["אם", "לכן", "כמו כן", "אבל"], ans: "אם" }
+        ];
+
+        function setGender(g) {
+            playerGender = g;
+            document.getElementById('btn-boy').classList.remove('active', 'border-blue-400', 'bg-blue-50');
+            document.getElementById('btn-girl').classList.remove('active', 'border-blue-400', 'bg-blue-50');
+            const btn = document.getElementById(`btn-${g}`);
+            btn.classList.add('active', 'border-blue-400', 'bg-blue-50');
+        }
+
+        function validateAndStart() {
+            playerName = document.getElementById('player-name').value.trim();
+            if (!playerName) { showFeedback("יש להזין שם!", false); return; }
+            if (!playerGender) { showFeedback("בחרו בן או בת!", false); return; }
+            startGame();
+        }
+
+        function startGame() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('game-header').classList.remove('hidden');
+            document.getElementById('stage1').classList.remove('hidden');
+            document.getElementById('header-name').innerText = playerName;
+            startTimer();
+            updateStage1Word();
+        }
+
+        function restartGame() {
+            score = 0; timeLeft = 180; currentQuestionIdx = 0; s1CurrentIdx = 0;
+            busy = false; gameOver = false;
+            stage1Words.sort(() => Math.random() - 0.5);
+            document.getElementById('score').innerText = 0;
+            document.getElementById('timer').innerText = 180;
+            document.getElementById('stage-desc').innerText = "שלב 1: מיון";
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('stage2').classList.add('hidden');
+            startGame();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score').innerText = score;
+        }
+
+        function showFeedback(text, isPositive) {
+            const fb = document.getElementById('feedback');
+            fb.innerText = text;
+            fb.style.backgroundColor = isPositive ? '#22c55e' : '#ef4444';
+            fb.classList.remove('opacity-0');
+            setTimeout(() => fb.classList.add('opacity-0'), 800);
+        }
+
+        function updateStage1Word() {
+            const wordObj = stage1Words[s1CurrentIdx];
+            document.getElementById('active-word').innerText = wordObj.text;
+            document.getElementById('s1-progress-text').innerText = s1CurrentIdx + 1;
+            document.getElementById('s1-progress-bar').style.width = `${((s1CurrentIdx) / 15) * 100}%`;
+        }
+
+        function handleCategorySelect(type) {
+            if (busy || gameOver) return;
+            const currentWord = stage1Words[s1CurrentIdx];
+            const card = document.getElementById('current-word-display');
+            
+            if (type === currentWord.type) {
+                busy = true;
+                card.classList.add('success-flash');
+                updateScore(15);
+                showFeedback("+15", true);
+                
+                setTimeout(() => {
+                    card.classList.remove('success-flash');
+                    busy = false;
+                    if (gameOver) return;
+                    s1CurrentIdx++;
+                    if (s1CurrentIdx < stage1Words.length) updateStage1Word(); else startStage2();
+                }, 300);
+            } else {
+                card.classList.add('error-flash');
+                updateScore(-5);
+                showFeedback("-5", false);
+                setTimeout(() => card.classList.remove('error-flash'), 300);
+            }
+        }
+
+        function startStage2() {
+            document.getElementById('stage1').classList.add('hidden');
+            document.getElementById('stage2').classList.remove('hidden');
+            document.getElementById('stage-desc').innerText = "שלב 2: משפטים";
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = stage2Questions[currentQuestionIdx];
+            document.getElementById('current-q').innerText = currentQuestionIdx + 1;
+            document.getElementById('q-progress').style.width = `${((currentQuestionIdx + 1) / 15) * 100}%`;
+            document.getElementById('sentence-text').innerText = q.s;
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            [...q.opts].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'bg-white border border-gray-100 p-3 rounded-xl text-md font-bold shadow-sm active:bg-blue-50 transition-all';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, btn) {
+            const correct = stage2Questions[currentQuestionIdx].ans;
+            const buttons = document.querySelectorAll('#options-grid button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                btn.classList.add('bg-green-500', 'text-white');
+                updateScore(20);
+                showFeedback("+20", true);
+            } else {
+                btn.classList.add('bg-red-500', 'text-white');
+                updateScore(-10);
+                showFeedback("-10", false);
+                buttons.forEach(b => {
+                    if (b.innerText === correct) b.classList.add('bg-green-50', 'text-green-700', 'border-green-500');
+                });
+            }
+            
+            setTimeout(() => {
+                if (gameOver) return;
+                currentQuestionIdx++;
+                if (currentQuestionIdx < 15) loadQuestion(); else endGame();
+            }, 1000);
+        }
+
+        function endGame() {
+            if (gameOver) return;
+            gameOver = true;
+            clearInterval(timerInterval);
+            document.getElementById('game-header').classList.add('hidden');
+            document.getElementById('stage1').classList.add('hidden');
+            document.getElementById('stage2').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+            
+            const title = document.getElementById('final-title');
+            title.innerText = playerGender === 'boy' ? `אלוף! ${playerName}` : `אלופה! ${playerName}`;
+            
+            const timeBonus = Math.max(0, timeLeft * 3);
+            document.getElementById('time-bonus-text').innerText = `בונוס זמן: +${timeBonus}`;
+            document.getElementById('final-score').innerText = score + timeBonus;
+            try { confetti({ particleCount: 100, spread: 50, origin: { y: 0.7 } }); } catch (e) {}
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפצח הכספות - משולשים</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .game-container {
+            background-color: #34495e;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            max-width: 600px;
+            width: 90%;
+            border: 5px solid #bdc3c7; /* מסגרת כסופה */
+            position: relative;
+        }
+
+        h1 {
+            color: #f1c40f;
+            text-shadow: 2px 2px #000;
+            margin-bottom: 5px;
+        }
+
+        .stats-bar {
+            background-color: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .score-box { color: #2ecc71; }
+        .streak-box { color: #e67e22; }
+
+        .safe-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+
+        .triangle-display {
+            background-color: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #7f8c8d;
+            position: relative;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .input-area {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            font-size: 1.5rem;
+            width: 120px;
+            text-align: center;
+            border-radius: 8px;
+            border: 3px solid #bdc3c7;
+            background-color: #ecf0f1;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #f1c40f;
+            background-color: white;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 8px;
+            border: none;
+            transition: transform 0.1s;
+        }
+
+        .check-btn {
+            background-color: #27ae60;
+            color: white;
+            box-shadow: 0 4px #1e8449;
+        }
+        .check-btn:hover { background-color: #2ecc71; }
+        .check-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        .next-btn {
+            background-color: #d35400;
+            color: white;
+            box-shadow: 0 4px #a04000;
+            display: none; /* מוסתר בהתחלה */
+            margin-top: 20px;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            min-height: 80px;
+        }
+
+        .hint {
+            color: #c0392b;
+            background-color: #fadbd8;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 1rem;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* אנימציות נקודות */
+        .bonus-tag {
+            background-color: #f1c40f;
+            color: black;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin-left: 5px;
+            display: inline-block;
+        }
+
+        .points-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: #f1c40f;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+            animation: floatUpFade 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translate(-50%, -20%); }
+            20% { opacity: 1; transform: translate(-50%, -50%); }
+            100% { opacity: 0; transform: translate(-50%, -120%); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🔓 מפצח הכספות</h1>
+    
+    <div class="stats-bar">
+        <div class="score-box">ניקוד: <span id="score">0</span></div>
+        <div class="streak-box">רצף הצלחות: <span id="streak">0</span></div>
+    </div>
+
+    <div class="safe-icon" id="safeIcon">🔒</div>
+
+    <div class="triangle-display" id="questionArea">
+        טוען משימה...
+    </div>
+
+    <div class="input-area">
+        <input type="number" id="answerInput" inputmode="numeric" placeholder="?">
+        <button class="check-btn" id="checkBtn" onclick="checkAnswer()">פתח כספת</button>
+    </div>
+
+    <div class="feedback" id="feedbackArea"></div>
+    <button class="next-btn" id="nextBtn" onclick="generateQuestion()">לכספת הבאה >></button>
+</div>
+
+<script>
+    // משתני משחק
+    let currentAnswer = 0;
+    let score = 0;
+    let streak = 0;
+    let currentHint = "";
+    
+    // משתנה למדידת זמן נסתרת (רק לבונוס)
+    let questionStartTime;
+
+    function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateQuestion() {
+        // איפוס תצוגה
+        document.getElementById('feedbackArea').innerHTML = "";
+        document.getElementById('answerInput').value = "";
+        document.getElementById('answerInput').disabled = false;
+        document.getElementById('checkBtn').style.display = "inline-block";
+        document.getElementById('nextBtn').style.display = "none";
+        document.getElementById('safeIcon').innerText = "🔒"; // נעל חזרה
+        setTimeout(() => document.getElementById('answerInput').focus(), 0);
+        
+        // התחלת מדידת זמן לבונוס
+        questionStartTime = Date.now();
+
+        const type = Math.random() > 0.5 ? 'isosceles' : 'equilateral';
+        let questionHTML = "";
+        
+        if (type === 'equilateral') {
+            const mode = Math.random() > 0.5 ? 'angle' : 'perimeter';
+            if (mode === 'angle') {
+                questionHTML = `<div class="question-text">משולש שווה צלעות</div>
+                                <div>מה גודל כל אחת מהזוויות?</div>`;
+                currentAnswer = 60;
+                currentHint = "במשולש שווה צלעות כל הזוויות שוות ל-60.";
+            } else {
+                const side = randomInt(3, 15);
+                const isAskingPerimeter = Math.random() > 0.5;
+                if (isAskingPerimeter) {
+                    questionHTML = `<div class="question-text">משולש שווה צלעות</div>
+                                    <div>צלע: ${side} ס"מ | היקף: ?</div>`;
+                    currentAnswer = side * 3;
+                    currentHint = "היקף = צלע × 3";
+                } else {
+                    const perimeter = side * 3;
+                    questionHTML = `<div class="question-text">משולש שווה צלעות</div>
+                                    <div>היקף: ${perimeter} ס"מ | צלע: ?</div>`;
+                    currentAnswer = side;
+                    currentHint = `חלק את ההיקף ב-3.`;
+                }
+            }
+        } else {
+            // משולש שווה שוקיים - מניעת שווה צלעות
+            let baseAngle = randomInt(25, 80); 
+            while (baseAngle === 60) baseAngle = randomInt(25, 80);
+            
+            const headAngle = 180 - (baseAngle * 2);
+            const mode = Math.random(); 
+
+            if (mode < 0.33) {
+                questionHTML = `<div class="question-text">משולש שווה שוקיים</div>
+                                <div>זווית ראש: ${headAngle}° | זווית בסיס: ?</div>`;
+                currentAnswer = baseAngle;
+                currentHint = `(180 - ${headAngle}) : 2`;
+            } else if (mode < 0.66) {
+                questionHTML = `<div class="question-text">משולש שווה שוקיים</div>
+                                <div>זווית בסיס: ${baseAngle}° | זווית ראש: ?</div>`;
+                currentAnswer = headAngle;
+                currentHint = `180 - (${baseAngle} + ${baseAngle})`;
+            } else {
+                const leg = randomInt(5, 15);
+                const maxBase = Math.min(12, leg * 2 - 1);
+                let base = randomInt(4, maxBase);
+                while (base === leg) base = randomInt(4, maxBase);
+
+                questionHTML = `<div class="question-text">משולש שווה שוקיים</div>
+                                <div>שוק: ${leg} | בסיס: ${base} | היקף: ?</div>`;
+                currentAnswer = (leg * 2) + base;
+                currentHint = `${leg} + ${leg} + ${base}`;
+            }
+        }
+        document.getElementById('questionArea').innerHTML = questionHTML;
+    }
+
+    function checkAnswer() {
+        const userVal = parseInt(document.getElementById('answerInput').value);
+        const feedbackDiv = document.getElementById('feedbackArea');
+
+        if (isNaN(userVal)) {
+            feedbackDiv.innerHTML = "<span style='color:orange'>נא להקליד מספר...</span>";
+            return;
+        }
+
+        if (userVal === currentAnswer) {
+            // חישוב ניקוד
+            let earnedPoints = 100; // בסיס
+            let messages = [];
+
+            // 1. בדיקת בונוס רצף
+            streak++;
+            if (streak > 1) {
+                let streakBonus = (streak - 1) * 20;
+                earnedPoints += streakBonus;
+                messages.push(`<span class="bonus-tag">בונוס רצף +${streakBonus}</span>`);
+            }
+
+            // 2. בדיקת בונוס מהירות (מתחת ל-10 שניות)
+            const timeTaken = (Date.now() - questionStartTime) / 1000;
+            if (timeTaken < 10) {
+                earnedPoints += 50;
+                messages.push(`<span class="bonus-tag">מהירות על +50</span>`);
+            }
+
+            score += earnedPoints;
+            
+            // עדכון תצוגה
+            document.getElementById('score').innerText = score;
+            document.getElementById('streak').innerText = streak;
+            document.getElementById('safeIcon').innerText = "🔓"; // כספת נפתחת
+
+            // אפקט ויזואלי של נקודות
+            const animDiv = document.createElement("div");
+            animDiv.className = "points-animation";
+            animDiv.innerText = "+" + earnedPoints;
+            document.body.appendChild(animDiv);
+            setTimeout(() => animDiv.remove(), 1500);
+
+            // משוב מילולי
+            feedbackDiv.innerHTML = `<div style="color:#27ae60; font-size:1.4rem; font-weight:bold;">כל הכבוד! הכספת נפתחה.</div>`;
+            if (messages.length > 0) {
+                feedbackDiv.innerHTML += `<div style="margin-top:5px;">${messages.join(" ")}</div>`;
+            }
+
+            // החלפת כפתורים
+            document.getElementById('checkBtn').style.display = "none";
+            document.getElementById('nextBtn').style.display = "inline-block";
+            document.getElementById('answerInput').disabled = true;
+
+        } else {
+            // טעות
+            streak = 0;
+            document.getElementById('streak').innerText = "0";
+            document.getElementById('safeIcon').innerText = "🔒"; // נשאר נעול
+            feedbackDiv.innerHTML = `<span style="color:#c0392b; font-weight:bold;">הקוד שגוי... נסה שוב בפעם הבאה.</span><br><div class='hint'>${currentHint}</div>`;
+            
+            document.getElementById('checkBtn').style.display = "none";
+            document.getElementById('nextBtn').style.display = "inline-block";
+            document.getElementById('answerInput').disabled = true;
+        }
+    }
+
+    // הפעלת שאלה ראשונה
+    generateQuestion();
+
+    // אפשרות ללחוץ Enter
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            // אם הכפתור "בדיקה" מוצג - בדוק. אחרת - הבא.
+            if (document.getElementById('checkBtn').style.display !== "none") {
+                checkAnswer();
+            } else {
+                generateQuestion();
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>

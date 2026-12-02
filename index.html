@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>משחקי למידה - יסכה זמירי</title>
+<meta name="description" content="משחקי למידה ותכנים בשפה, מדעים, גאומטריה ושבילי מורשת – פותחו על ידי יסכה זמירי">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbf7f0; --ink:#2b2a33; --muted:#6b6878; --card:#ffffff; --line:#ece5d8;
+    --lang:#e0663f; --sci:#2f8f6b; --geo:#3e63c7; --her:#b8862b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Rubik,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit}
+  header{background:linear-gradient(135deg,#2b2a5a 0%,#3e63c7 55%,#2f8f6b 100%);color:#fff;padding:56px 20px 70px;text-align:center;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;inset:auto 0 -1px 0;height:40px;background:var(--bg);clip-path:ellipse(60% 100% at 50% 100%)}
+  header h1{font-family:"Secular One",Rubik,sans-serif;font-weight:400;font-size:clamp(2rem,5vw,3.2rem);margin:0 0 6px}
+  header p{margin:0 auto;max-width:560px;opacity:.9;font-size:1.1rem}
+  .deco{font-size:2rem;letter-spacing:.4em;margin-bottom:10px}
+  nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:900px;margin:-10px auto 10px;padding:0 16px;position:relative;z-index:2}
+  nav a{text-decoration:none;background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:500;transition:.15s}
+  nav a:hover{transform:translateY(-2px);border-color:currentColor}
+  main{max-width:1100px;margin:0 auto;padding:10px 18px 40px}
+  section{margin-top:44px;scroll-margin-top:20px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;border-bottom:3px solid var(--c);padding-bottom:8px}
+  .sec-head .ic{font-size:1.8rem;background:color-mix(in srgb,var(--c) 14%,#fff);width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
+  .sec-head h2{font-family:"Secular One",Rubik,sans-serif;font-weight:400;font-size:1.8rem;margin:0;color:var(--c)}
+  .sec-head span{color:var(--muted);font-size:.95rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;box-shadow:0 2px 0 var(--line);transition:.18s;border-top:6px solid var(--c)}
+  .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(40,30,60,.12)}
+  .card .emoji{font-size:2.2rem;line-height:1}
+  .card h3{margin:0;font-size:1.2rem}
+  .card p{margin:0;color:var(--muted);font-size:.95rem;flex:1}
+  .card .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:.78rem;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);padding:2px 10px;border-radius:999px;font-weight:500}
+  .card .go{font-weight:700;color:var(--c)}
+  .empty{background:#fff;border:2px dashed var(--line);border-radius:18px;padding:22px;color:var(--muted);text-align:center}
+  footer{text-align:center;color:var(--muted);padding:30px 16px 40px;border-top:1px solid var(--line);font-size:.95rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="deco">📚🔬📐🧭</div>
+  <h1>משחקי למידה - יסכה זמירי</h1>
+  <p>משחקים ותכנים ללמידה חווייתית בשפה, מדעים, גאומטריה ושבילי מורשת</p>
+</header>
+
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<footer>
+  כל המשחקים פותחו על ידי <strong>יסכה זמירי</strong> · <span dir="ltr">Yisca Zmiry</span> · <span id="year"></span>
+</footer>
+
+<script>
+/* =========================================================
+   כאן מוסיפים תכנים חדשים לאתר.
+   כדי להוסיף משחק: העלו את קובץ המשחק לתיקייה games,
+   ואז העתיקו שורה קיימת ברשימה של הנושא המתאים ושנו אותה.
+   file = שם הקובץ בתיקיית games (או קישור מלא לאתר חיצוני)
+   ========================================================= */
+const SECTIONS = [
+  {
+    id: "lang", title: "שפה", icon: "📖", color: "var(--lang)", subtitle: "עברית: דקדוק, אוצר מילים והבנת הנקרא",
+    items: [
+      { emoji:"🥖", title:"מאפיית הפעלים", text:"שורשים ובניינים – אופים פעלים בתבניות הנכונות.", tags:["שורשים ובניינים","כיתה ו׳"], file:"shorashim.html" },
+      { emoji:"🏁", title:"מרוץ מילות הקישור", text:"ממיינים מילות קישור ומשלימים משפטים במרוץ נגד הזמן.", tags:["מילות קישור"], file:"milot-kishur.html" },
+      { emoji:"👑", title:"מלך המילים", text:"תרגול מילים נרדפות: בוחרים את המילה המתאימה במשפט, וגם גשם מילים.", tags:["מילים נרדפות"], file:"milim-nirdafot.html" },
+      { emoji:"🚀", title:"קוטב הפוך – משימת החלל", text:"משימת חלל בעולם הניגודים: מוצאים את המילה ההפוכה.", tags:["מילים הופכיות"], file:"milim-hafchiyot.html" },
+    ]
+  },
+  {
+    id: "sci", title: "מדעים", icon: "🔬", color: "var(--sci)", subtitle: "חוקרים, בונים ומבינים את העולם",
+    items: [
+      { emoji:"⚡", title:"מהנדסי האנרגיה", text:"בונים תחנות כוח לעיר נגבית, עוקבים אחרי מעברי אנרגיה ובודקים יתרונות וחסרונות.", tags:["אנרגיה"], file:"mada.html" },
+    ]
+  },
+  {
+    id: "geo", title: "גאומטריה", icon: "📐", color: "var(--geo)", subtitle: "צורות, זוויות ומדידות",
+    items: [
+      { emoji:"🔓", title:"מפצח הכספות", text:"פותרים חידות על משולשים כדי לפצח את הכספות.", tags:["משולשים"], file:"geometria.html" },
+    ]
+  },
+  {
+    id: "heritage", title: "שבילי מורשת", icon: "🧭", color: "var(--her)", subtitle: "היסטוריה, חגים ומורשת ישראל",
+    items: [
+      { emoji:"🕎", title:"מסע גיבורי החנוכה", text:"מסע בעקבות המכבים: מהמפגש עם יוון ועד טיהור המקדש.", tags:["חנוכה","היסטוריה"], file:"hanukka.html" },
+    ]
+  },
+];
+
+const nav = document.getElementById("nav"), main = document.getElementById("main");
+for (const s of SECTIONS) {
+  const a = document.createElement("a");
+  a.href = "#" + s.id; a.textContent = s.icon + " " + s.title; a.style.color = s.color;
+  nav.appendChild(a);
+
+  const sec = document.createElement("section");
+  sec.id = s.id; sec.style.setProperty("--c", s.color);
+  sec.innerHTML = `<div class="sec-head"><div class="ic">${s.icon}</div><div><h2>${s.title}</h2><span>${s.subtitle}</span></div></div>`;
+  const grid = document.createElement("div"); grid.className = "grid";
+  if (!s.items.length) grid.innerHTML = `<div class="empty">תכנים חדשים בקרוב ✨</div>`;
+  for (const it of s.items) {
+    const href = /^https?:/.test(it.file) ? it.file : "games/" + it.file;
+    const c = document.createElement("a");
+    c.className = "card"; c.href = href; c.target = "_blank"; c.rel = "noopener";
+    c.innerHTML = `<div class="emoji">${it.emoji}</div><h3>${it.title}</h3><p>${it.text}</p>
+      <div class="tags">${(it.tags||[]).map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      <span class="go">למשחק ←</span>`;
+    grid.appendChild(c);
+  }
+  sec.appendChild(grid); main.appendChild(sec);
+}
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

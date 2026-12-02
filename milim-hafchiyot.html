@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קוטב הפוך – משימת החלל</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Rubik & Heebo -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Rubik', 'Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        spaceDark: '#050714',
+                        spaceCard: '#161936',
+                        neonCyan: '#00f3ff',
+                        neonPink: '#ff007f',
+                        neonGold: '#ffd700',
+                        neonGreen: '#39ff14'
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(0, 243, 255, 0.5)',
+                        'neon-pink': '0 0 15px rgba(255, 0, 127, 0.5)',
+                        'neon-gold': '0 0 15px rgba(255, 215, 0, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Rubik', 'Heebo', sans-serif;
+            background-color: #050714;
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Emoji icons (replace FontAwesome) */
+        .fa-solid { font-style: normal; display: inline-block; line-height: 1; }
+        .fa-solid.animate-spin { animation: none; }
+        .fa-arrow-left::before { content: "⬅️"; }
+        .fa-arrows-rotate::before { content: "🔄"; }
+        .fa-book-bookmark::before { content: "📚"; }
+        .fa-book-open::before { content: "📖"; }
+        .fa-cloud-rain::before { content: "🌧️"; }
+        .fa-gas-pump::before { content: "⛽"; }
+        .fa-house::before { content: "🏠"; }
+        .fa-lightbulb::before { content: "💡"; }
+        .fa-magnifying-glass::before { content: "🔍"; }
+        .fa-meteor::before { content: "☄️"; }
+        .fa-plus::before { content: "➕"; }
+        .fa-rocket::before { content: "🚀"; }
+        .fa-rotate-right::before { content: "🔄"; }
+        .fa-shield-halved::before { content: "🛡️"; }
+        .fa-space-shuttle::before { content: "🚀"; }
+        .fa-trash::before { content: "🗑️"; }
+        .fa-triangle-exclamation::before { content: "⚠️"; }
+        .fa-trophy::before { content: "🏆"; }
+        .fa-volume-high::before { content: "🔊"; }
+        .fa-volume-xmark::before { content: "🔇"; }
+
+        /* Starfield background canvas */
+        #spaceCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* UI Overlays */
+        .game-ui {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Glowing text effects */
+        .glow-text {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        .glow-pink {
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.7), 0 0 20px rgba(255, 0, 127, 0.4);
+        }
+
+        .glow-gold {
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.8);
+        }
+
+        /* Asteroid floating visual styling */
+        .asteroid-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            background: radial-gradient(circle at 30% 30%, #2a2e54, #121429);
+            border: 2px solid rgba(0, 243, 255, 0.3);
+            backdrop-filter: blur(8px);
+        }
+
+        .asteroid-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            border-color: #00f3ff;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+        }
+
+        .asteroid-card:active {
+            transform: scale(0.98);
+        }
+
+        /* Glassmorphism containers */
+        .glass-panel {
+            background: rgba(22, 25, 54, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Meter warning pulse */
+        @keyframes pulseWarning {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .fuel-low {
+            animation: pulseWarning 0.8s infinite;
+            background-color: #ef4444 !important;
+        }
+
+        /* Floating animation for target prompt */
+        @keyframes floatPrompt {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .float-anim {
+            animation: floatPrompt 3s ease-in-out infinite;
+        }
+
+        /* Floating score feedback animation */
+        @keyframes scorePop {
+            0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -30px) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -60px) scale(1); }
+        }
+
+        .score-popup {
+            position: absolute;
+            animation: scorePop 1.2s ease-out forwards;
+            pointer-events: none;
+            z-index: 50;
+            font-weight: 900;
+        }
+
+        /* WOW Score animation effect */
+        @keyframes wowScorePop {
+            0% { transform: scale(0.4) translateY(20px); opacity: 0; }
+            60% { transform: scale(1.15) translateY(-5px); }
+            80% { transform: scale(0.95); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .wow-score-anim {
+            animation: wowScorePop 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes goldGlowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.6), inset 0 0 15px rgba(255, 215, 0, 0.2); }
+            50% { box-shadow: 0 0 45px rgba(255, 215, 0, 0.95), inset 0 0 25px rgba(255, 215, 0, 0.4); }
+        }
+
+        .gold-pulse-box {
+            animation: goldGlowPulse 1.8s infinite ease-in-out;
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0d1b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00f3ff;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col justify-between overflow-x-hidden select-none bg-spaceDark">
+
+    <canvas id="spaceCanvas"></canvas>
+
+    <header class="game-ui p-3 sm:p-4 w-full max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+        <!-- Brand Title & Round Info -->
+        <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+            <div class="p-2 bg-indigo-900/60 rounded-xl border border-cyan-500/40 flex items-center gap-2">
+                <i class="fa-solid font-bold fa-rocket text-neonCyan text-xl sm:text-2xl animate-pulse"></i>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-black tracking-wide text-white glow-text">קוטב הפוך</h1>
+                    <p class="text-xs text-cyan-300/80 font-medium" id="levelSubtitle">שלב 1: משימת ניגודים</p>
+                </div>
+            </div>
+
+            <!-- Mode Selector Switcher -->
+            <div class="flex bg-slate-900/90 p-1 rounded-xl border border-cyan-500/30 text-xs font-bold">
+                <button id="modeBtn1" onclick="switchGameMode(1)" class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 shadow-md transition">
+                    🎯 שלב 1: ניגודים
+                </button>
+                <button id="modeBtn2" onclick="switchGameMode(2)" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">
+                    🌧️ שלב 2: גשם אסטרואידים
+                </button>
+            </div>
+
+            <!-- Review Queue Badge -->
+            <div id="reviewBadge" class="hidden px-3 py-1.5 rounded-lg bg-pink-900/60 border border-pink-500/50 text-xs text-pink-200 flex items-center gap-1.5" title="מילים שנכנסו למנגנון התיקון לתרגול נוסף">
+                <i class="fa-solid fa-arrows-rotate animate-spin text-pink-400"></i>
+                <span>תרגול חוזר: <strong id="reviewCount">0</strong></span>
+            </div>
+        </div>
+
+        <!-- Score & Multiplier & Controls -->
+        <div class="flex items-center gap-3 flex-wrap justify-center">
+            <!-- Multiplier badge -->
+            <div class="glass-panel px-3 py-1.5 rounded-xl border border-yellow-500/40 flex flex-col items-center min-w-[70px]">
+                <span class="text-[10px] text-yellow-300 uppercase font-bold tracking-wider">רצף (Streak)</span>
+                <span id="multiplierText" class="text-lg font-black text-neonGold glow-gold">x1</span>
+            </div>
+
+            <!-- Fuel Meter (500 Max) -->
+            <div class="w-36 sm:w-48 glass-panel p-2 rounded-2xl flex flex-col gap-1 border border-amber-500/30">
+                <div class="flex justify-between items-center text-xs font-bold px-1">
+                    <span class="text-amber-300 flex items-center gap-1">
+                        <i class="fa-solid fa-gas-pump text-amber-400"></i> דלק
+                    </span>
+                    <span id="fuelText" class="text-white font-mono text-xs">500 / 500</span>
+                </div>
+                <div class="w-full bg-slate-800/80 h-3 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                    <div id="fuelBar" class="h-full bg-gradient-to-l from-amber-400 to-orange-600 rounded-full transition-all duration-300" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Total Score -->
+            <div class="glass-panel px-3 py-1.5 rounded-xl border border-cyan-500/40 flex flex-col items-end min-w-[75px]">
+                <span class="text-[10px] text-cyan-300 uppercase font-bold tracking-wider">ניקוד</span>
+                <span id="scoreText" class="text-lg sm:text-2xl font-black text-cyan-300 font-mono">0</span>
+            </div>
+
+            <!-- Audio Toggle -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 rounded-xl border border-slate-600 text-cyan-300 transition" title="הפעל/השתק שמע">
+                <i id="soundIcon" class="fa-solid fa-volume-high text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="game-ui flex-1 max-w-5xl w-full mx-auto px-4 flex flex-col justify-between py-2 relative z-10">
+
+        <!-- Target Prompt Display Box -->
+        <div id="promptCard" class="float-anim glass-panel rounded-3xl p-4 sm:p-5 border-2 border-cyan-400/40 shadow-neon-cyan relative max-w-2xl mx-auto w-full text-center">
+            <div class="absolute -top-3.5 right-6 bg-cyan-500 text-slate-950 font-black text-xs px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+                מילת המקור
+            </div>
+
+            <p id="promptSentence" class="text-base sm:text-xl font-medium leading-relaxed text-slate-100 my-1">
+                טוען משפט...
+            </p>
+            
+            <div id="promptQuestion" class="mt-2 text-sm sm:text-base text-cyan-300 font-bold border-t border-slate-700/60 pt-2 flex items-center justify-center gap-2 flex-wrap">
+                <!-- Dynamically populated question & word definition -->
+            </div>
+        </div>
+
+        <!-- Bonus feedback notification -->
+        <div id="bonusFeedbackContainer" class="h-7 flex justify-center items-center my-1 pointer-events-none">
+            <span id="bonusText" class="hidden text-xs sm:text-sm font-black px-4 py-1 rounded-full bg-yellow-400 text-slate-950 shadow-neon-gold animate-bounce">
+                ⚡ בונוס מענה מהיר! +50
+            </span>
+        </div>
+
+        <!-- Candidate Asteroids Grid (Mode 1 options container) -->
+        <div id="gridWrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-3xl w-full mx-auto my-auto relative">
+            <div id="asteroidGrid" class="contents">
+                <!-- Dynamically populated asteroids -->
+            </div>
+        </div>
+
+        <!-- Bottom Ship Visual Anchor & Controls hint -->
+        <div class="flex flex-col items-center justify-center my-2 text-center">
+            <div class="relative flex flex-col items-center">
+                <div id="shipElement" class="text-cyan-400 transition-transform duration-300 cursor-pointer hover:scale-110">
+                    <svg width="60" height="60" viewBox="0 0 100 100" class="drop-shadow-[0_0_12px_rgba(0,243,255,0.8)]">
+                        <path d="M50 5 L75 80 L50 65 L25 80 Z" fill="url(#shipGrad)" stroke="#00f3ff" stroke-width="3"/>
+                        <circle cx="50" cy="45" r="10" fill="#00f3ff" opacity="0.8"/>
+                        <path d="M40 70 L50 90 L60 70 Z" fill="#ff007f" class="animate-pulse"/>
+                        <defs>
+                            <linearGradient id="shipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#1e293b"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+            <p id="instructionHint" class="text-xs text-slate-400 mt-1">
+                לחץ/י על האסטרואיד הנכון לשיגור לייזר | לחץ/י על <i class="fa-solid fa-magnifying-glass text-yellow-400 mx-0.5"></i> להצגת פירוש המילה (-20 דלק)
+            </p>
+        </div>
+
+    </main>
+
+    <div id="scannerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden transition-opacity duration-300">
+        <div class="glass-panel border-2 border-yellow-400 rounded-3xl p-6 max-w-md w-full shadow-neon-gold text-right relative">
+            <div class="flex items-center justify-between border-b border-slate-700/80 pb-3 mb-4">
+                <div class="flex items-center gap-2 text-yellow-400 font-bold text-lg">
+                    <i class="fa-solid fa-book-open text-xl"></i>
+                    <span>סורק פירושים (מילון רמזים)</span>
+                </div>
+                <span class="text-xs bg-yellow-500/20 text-yellow-300 px-2.5 py-1 rounded-full border border-yellow-500/40">
+                    עלות: 20- דלק
+                </span>
+            </div>
+
+            <p class="text-sm text-slate-300 mb-1">פירוש המילה <strong id="scannerTargetWord" class="text-yellow-300 font-bold underline"></strong>:</p>
+            <div class="p-4 bg-slate-900/90 rounded-2xl border border-yellow-500/30 text-yellow-100 font-bold text-lg leading-relaxed mb-5 shadow-inner text-center" id="scannerSentence">
+                "..."
+            </div>
+
+            <div class="flex justify-between items-center">
+                <span class="text-xs text-emerald-400 flex items-center gap-1">
+                    <i class="fa-solid fa-shield-halved"></i> הרצף לא ייפגע!
+                </span>
+                <button onclick="closeScannerModal()" class="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-black rounded-xl shadow-lg transition">
+                    הבנתי, חזרה למשחק
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="startModal" class="fixed inset-0 bg-spaceDark/95 backdrop-blur-lg z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border-2 border-cyan-400 rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-neon-cyan text-center relative">
+            <div class="w-20 h-20 mx-auto mb-4 bg-cyan-900/40 rounded-3xl border-2 border-cyan-400 flex items-center justify-center text-neonCyan text-4xl shadow-neon-cyan">
+                <i class="fa-solid fa-space-shuttle"></i>
+            </div>
+
+            <h2 class="text-3xl font-black text-white glow-text mb-2">קוטב הפוך – משימת החלל</h2>
+            <p class="text-cyan-200 text-sm mb-6 font-medium">משחק ארקייד-אסטרטגי ללימוד ניגודים והבנת מילים מתוך ההקשר</p>
+
+            <div class="space-y-3 text-right bg-slate-900/80 p-4 rounded-2xl border border-slate-700 text-xs sm:text-sm text-slate-200 mb-6">
+                <div class="flex items-start gap-3">
+                    <span class="p-2 bg-amber-500/20 text-amber-300 rounded-lg shrink-0 mt-0.5"><i class="fa-solid fa-gas-pump"></i></span>
+                    <p><strong>דלק החללית:</strong> התלמיד מנווט עם 500 יחידות דלק. כל טעות או פתיחת רמז צורכת דלק, ותשובה נכונה ממלאת את המכל!</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="p-2 bg-cyan-500/20 text-cyan-300 rounded-lg shrink-0 mt-0.5"><i class="fa-solid fa-cloud-rain"></i></span>
+                    <p><strong>מצבי המשחק:</strong> ניתן לבחור בין <strong>זיהוי ניגודים</strong> לבין <strong>גשם אסטרואידים</strong> – שבו מילים נופלות מראש המסך ויש לירות באסטרואיד שמכיל את המילה ההפוכה שתשלים את המשפט!</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="p-2 bg-yellow-500/20 text-yellow-300 rounded-lg shrink-0 mt-0.5"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <p><strong>סורק פירושים (רמז):</strong> לא בטוח/ה בפירוש של מילה? לחץ/י על הזכוכית מגדלת לצפייה בפירוש המילוני (-20 דלק ושומר על הרצף!).</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="startGame(1)" class="flex-1 py-3.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-lg rounded-2xl shadow-neon-cyan transform active:scale-95 transition">
+                    🎯 התחל: שלב 1 (זיהוי ניגודים)
+                </button>
+                <button onclick="startGame(2)" class="flex-1 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg rounded-2xl shadow-neon-gold transform active:scale-95 transition">
+                    🌧️ התחל: שלב 2 (גשם אסטרואידים)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="endModal" class="fixed inset-0 bg-spaceDark/95 backdrop-blur-xl z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel border-2 border-cyan-400 rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-neon-cyan text-center relative max-h-[90vh] overflow-y-auto">
+            
+            <div id="endHeaderIcon" class="w-20 h-20 mx-auto mb-3 bg-yellow-500/20 rounded-3xl border-2 border-yellow-400 flex items-center justify-center text-yellow-300 text-4xl shadow-neon-gold">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+
+            <h2 id="endTitle" class="text-3xl font-black text-white glow-gold mb-1">המשימה הושלמה בהצלחה!</h2>
+            <p id="endSubtitle" class="text-slate-300 text-sm mb-5">הוכחת שליטה מצוינת באוצר המילים ובניגודים בלשון.</p>
+
+            <!-- WOW Highlighted Final Score Display Box -->
+            <div id="finalScoreCard" class="bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-5 rounded-3xl border-2 border-yellow-400/80 mb-6 shadow-neon-gold gold-pulse-box transform transition-all relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-28 h-28 bg-yellow-400/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="text-center relative z-10">
+                    <span class="text-xs uppercase font-black text-yellow-300 tracking-widest bg-yellow-500/20 px-3 py-1 rounded-full border border-yellow-400/30 inline-block mb-1">
+                        ✨ ניקוד סופי מנצח ✨
+                    </span>
+                    <div id="finalScore" class="text-5xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 font-mono my-1 drop-shadow-[0_4px_12px_rgba(255,215,0,0.6)]">
+                        0
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-yellow-500/30">
+                    <div class="bg-slate-900/80 p-2.5 rounded-2xl border border-yellow-500/20 text-center">
+                        <span class="text-[10px] text-yellow-300 uppercase block font-bold">רצף שיא</span>
+                        <span id="finalStreak" class="text-xl sm:text-2xl font-black text-neonGold font-mono">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-2.5 rounded-2xl border border-pink-500/20 text-center">
+                        <span class="text-[10px] text-pink-300 uppercase block font-bold">מילים שנלמדו</span>
+                        <span id="finalLearned" class="text-xl sm:text-2xl font-black text-pink-400 font-mono">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-right mb-6">
+                <h3 class="text-sm font-bold text-cyan-300 mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-bookmark"></i> סיכום מילים וניגודים במשימה:
+                </h3>
+                <div id="learnedWordsList" class="max-h-40 overflow-y-auto bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-xs space-y-2">
+                    <!-- Dynamic word list generated here -->
+                </div>
+            </div>
+
+            <div id="endActionButtons" class="flex flex-col sm:flex-row gap-3">
+                <button onclick="restartGame()" class="flex-1 py-3.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-base sm:text-lg rounded-2xl shadow-neon-cyan transform active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>שחק שוב</span>
+                </button>
+                <button onclick="goToMainMenu()" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-black text-base sm:text-lg rounded-2xl transform active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span>תפריט ראשי</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default Vocabulary Master Database
+        const DEFAULT_VOCABULARY = [
+            {
+                id: 1,
+                sourceWord: "אומץ",
+                sourceDefinition: "גבורה ותעוזה",
+                sentence: "המפקד הפגין אומץ רב כשרץ ראשון להציל את חבריו.",
+                oppositeSentence: "במקום להתמודד מול הקושי, החייל גילה ___ ונסוג לאחור.",
+                correct: "פחדנות",
+                correctHint: "חוסר תעוזה, מורא וחשש מראש מכל סכנה",
+                distractors: [
+                    { word: "גאווה", hint: "תחושת ערך עצמי גבוה או התנשאות" },
+                    { word: "שמחה", hint: "תחושת אושר, גיל וחדווה" },
+                    { word: "עקשנות", hint: "עמידה תקיפה על דעה ללא נכונות לוותר" }
+                ]
+            },
+            {
+                id: 2,
+                sourceWord: "צנוע",
+                sourceDefinition: "עניו, אינו משתחצן",
+                sentence: "למרות עשרו הרב, הוא נשאר אדם צנוע שגר בבית פשוט.",
+                oppositeSentence: "מנהל החברה היה אדם ___ שאהב להתרברב ולהתנשא מעל כולם.",
+                correct: "יהיר",
+                correctHint: "שחצן, מתנשא, מלא בגאווה עצמית",
+                distractors: [
+                    { word: "שקט", hint: "אינו מרעיש, שליו ורגוע" },
+                    { word: "נדיב", hint: "רחב לב, אוהב לתת ולחלוק" },
+                    { word: "חכם", hint: "בעל שכל ובינה, נבון" }
+                ]
+            },
+            {
+                id: 3,
+                sourceWord: "נדיב",
+                sourceDefinition: "רחב לב, אוהב לתת",
+                sentence: "השכן הנדיב חילק פירות מגינתו לכל שכניו.",
+                oppositeSentence: "הוא סירב לתרום אפילו שקל אחד לנזקקים בגלל היותו ___.",
+                correct: "קמצן",
+                correctHint: "אינו אוהב להוציא כסף או לתת משלו לאחרים",
+                distractors: [
+                    { word: "כועס", hint: "נזעם, מלא חמה ורוגז" },
+                    { word: "מפוזר", hint: "אינו מרוכז, או חפצים המפוזרים במקומות שונים" },
+                    { word: "עשיר", hint: "בעל נכסים וממון רב" }
+                ]
+            },
+            {
+                id: 4,
+                sourceWord: "גלוי",
+                sourceDefinition: "גלוי לעין, אינו מוסתר",
+                sentence: "המכתב הושאר על השולחן באופן גלוי לעיני כול.",
+                oppositeSentence: "התיבה העתיקה הוחבאה היטב במקום ___ מן העין.",
+                correct: "נסתר",
+                correctHint: "מוחבא, סמוי מן העין, אינו נראה",
+                distractors: [
+                    { word: "ברור", hint: "מובן היטב, נהיר וחד משמעי" },
+                    { word: "ארוך", hint: "בעל אורך רב, ממושך" },
+                    { word: "מצחיק", hint: "מעורר צחוק, משעשע" }
+                ]
+            },
+            {
+                id: 5,
+                sourceWord: "זהירה",
+                sourceDefinition: "נזהרת, פועלת בשיקול דעת",
+                sentence: "הנהגת הייתה זהירה מאוד והאטה לפני כל מעבר חצייה.",
+                oppositeSentence: "היא קיבלה החלטה ___ ונמהרת מבלי לחשוב על השלכותיה.",
+                correct: "פזיזה",
+                correctHint: "פועלת במהירות ללא מחשבה תחילה, לא זהירה",
+                distractors: [
+                    { word: "מהירה", hint: "זזה או פועלת במהירות גבוהה" },
+                    { word: "חרוצה", hint: "משקיעה ומתמידה בעבודתה" },
+                    { word: "דאגנית", hint: "נוטה להרבות בדאגות וחששות" }
+                ]
+            },
+            {
+                id: 6,
+                sourceWord: "רדוד",
+                sourceDefinition: "אינו עמוק, שטחי",
+                sentence: "המפרץ היה רדוד מאוד והמים בו הגיעו רק עד הקרסוליים.",
+                oppositeSentence: "הצוללנים ירדו למעמקי האוקיינוס והגיעו לאזור ___ מאוד.",
+                correct: "עמוק",
+                correctHint: "בעל עומק רב, מגיע לרצפה נמוכה מאוד",
+                distractors: [
+                    { word: "רחב", hint: "בעל רוחב גדול, אינו צר" },
+                    { word: "סוער", hint: "גועש, מתוח או גלי מאוד" },
+                    { word: "צלול", hint: "נקי ושקוף לחלוטין" }
+                ]
+            },
+            {
+                id: 7,
+                sourceWord: "מועיל",
+                sourceDefinition: "עוזר, מביא תועלת",
+                sentence: "הוויטמין היה מועיל מאוד וחיזק את המערכת החיסונית.",
+                oppositeSentence: "עשן הסיגריות הוא חומר ___ מאוד לבריאות ולריאות.",
+                correct: "מזיק",
+                correctHint: "גורם נזק, פוגע או מקלקל",
+                distractors: [
+                    { word: "טעים", hint: "בעל טעם ערב ומהנה" },
+                    { word: "יקר", hint: "עולה כסף רב, בעל ערך גבוה" },
+                    { word: "חדש", hint: "נוצר או נקנה מקרוב, אינו ישן" }
+                ]
+            },
+            {
+                id: 8,
+                sourceWord: "חיובי",
+                sourceDefinition: "טוב, אופטימי, מעיד על הוספה",
+                sentence: "היא שמרה על מצב רוח חיובי גם כשהתמודדה עם קשיים.",
+                oppositeSentence: "הוא קיבל מענה ___ לבקשתו, ולכן התוכנית לא יצאה לפועל.",
+                correct: "שלילי",
+                correctHint: "רע, פסימי, מעיד על שלילה או אמירת לא",
+                distractors: [
+                    { word: "רגוע", hint: "שליו, ללא מתח או כעס" },
+                    { word: "נחמד", hint: "נעים הליכות, אדיב וחביב" },
+                    { word: "אמיתי", hint: "נכון, אינו שקרי או מזויף" }
+                ]
+            },
+            {
+                id: 9,
+                sourceWord: "מתוחה",
+                sourceDefinition: "דרוכה, אינה רגועה",
+                sentence: "האווירה בחדר הייתה מתוחה מאוד לפני פרסום תוצאות המבחן.",
+                oppositeSentence: "לאחר שהמבחן הסתיים, התלמידה הרגישה נינוחה ו___.",
+                correct: "שלווה",
+                correctHint: "שקטה, רגועה, מלאת שלווה ורוגע",
+                distractors: [
+                    { word: "עצבנית", hint: "חסרת סבלנות, נוטה לרגוז" },
+                    { word: "עייפה", hint: "זקוקה למנוחה או שינה" },
+                    { word: "מבולבלת", hint: "אינה מרוכזת, נבוכה ולא החלטית" }
+                ]
+            },
+            {
+                id: 10,
+                sourceWord: "מורכב",
+                sourceDefinition: "מסובך, בעל חלקים רבים",
+                sentence: "החישוב המתמטי היה מורכב ודרש שלבי פתרון רבים.",
+                oppositeSentence: "הסבר ההוראות היה קל ו___ מאוד להבנה ולביצוע.",
+                correct: "פשוט",
+                correctHint: "קל להבנה, אינו מסובך, בסיסי",
+                distractors: [
+                    { word: "קשה", hint: "דורש מאמץ רב, אינו קל" },
+                    { word: "עמוס", hint: "מלא וגדוש בחפצים או משימות" },
+                    { word: "קצר", hint: "אינו ארוך, נמשך זמן מועט" }
+                ]
+            },
+            {
+                id: 11,
+                sourceWord: "רווח",
+                sourceDefinition: "יתרון כספי, תועלת",
+                sentence: "העסק רשם רווח כספי נאה בסוף השנה המוצלחת.",
+                oppositeSentence: "בעקבות ההשקעה השגויה, החברה נחלה ___ כספי כבד.",
+                correct: "הפסד",
+                correctHint: "גירעון, אובדן ממון או משאבים",
+                distractors: [
+                    { word: "מחיר", hint: "הסכום הנדרש עבור מוצר או שירות" },
+                    { word: "הצלחה", hint: "השגת תוצאה טובה ומבוקשת" },
+                    { word: "קנייה", hint: "רכישת מוצר בתמורה לכסף" }
+                ]
+            },
+            {
+                id: 12,
+                sourceWord: "הצלחה",
+                sourceDefinition: "השגת המטרה, הישג",
+                sentence: "שיגור החללית הסתיים בהצלחה גדולה והיא הגיעה למסלולה.",
+                oppositeSentence: "אי השגת היעד במבצע נתפסה אצלו כ___ זמני בלבד.",
+                correct: "כישלון",
+                correctHint: "אי השגת המטרה, אי הצלחה",
+                distractors: [
+                    { word: "שמחה", hint: "הרגשת אושר וקורת רוח" },
+                    { word: "התחלה", hint: "השלב הראשון בפעולה או תהליך" },
+                    { word: "עבודה", hint: "מאמץ או פעילות ליצירת תוצר" }
+                ]
+            },
+            {
+                id: 13,
+                sourceWord: "כנות",
+                sourceDefinition: "אמת, יושר בלב",
+                sentence: "חבריו העריכו את הכנות שלו כשהודה בטעותו ביושר.",
+                oppositeSentence: "דברי המחמאה המזויפים שלו חשפו ___ רבה וחוסר יושר.",
+                correct: "צביעות",
+                correctHint: "העמדת פנים, חוסר יושר ואמירת דברים שאינם מהלב",
+                distractors: [
+                    { word: "חברות", hint: "קשר קרוב וידידות בין אנשים" },
+                    { word: "סקרנות", hint: "רצון עז לדעת ולחקור" },
+                    { word: "חכמה", hint: "תבונה וידע רב" }
+                ]
+            },
+            {
+                id: 14,
+                sourceWord: "זריז",
+                sourceDefinition: "מהיר, פועל בזריזות",
+                sentence: "התלמיד הזריז התחיל לבצע מיד את המשימה וסיים אותה תוך זמן קצר.",
+                oppositeSentence: "הוא נשאר לשכב במיטה כל היום מבלי לזוז, כזה ___!",
+                correct: "עצלן",
+                correctHint: "אינו אוהב להתאמץ או לפעול, מתחמק מעבודה",
+                distractors: [
+                    { word: "כבד", hint: "בעל משקל רב, קשה להרמה" },
+                    { word: "איטי", hint: "נע או פועל במהירות נמוכה" },
+                    { word: "חלש", hint: "חסר כוח פיזי או נפשי" }
+                ]
+            },
+            {
+                id: 15,
+                sourceWord: "עשיר",
+                sourceDefinition: "בעל ממון ונכסים רבים",
+                sentence: "הסוחר העשיר תרם חלק ניכר מהונו לבניית בית חולים.",
+                oppositeSentence: "המחסור בכסף והדלות הפכו אותו לאדם ___ ומחוסר כל.",
+                correct: "עני",
+                correctHint: "דל אמצעים, חסר ממון ורכוש",
+                distractors: [
+                    { word: "חולה", hint: "אינו בריא, סובל ממחלה" },
+                    { word: "עצוב", hint: "מדוכדך, חסר שמחה" },
+                    { word: "בודד", hint: "ללא חברים או קרובים לצידו" }
+                ]
+            }
+        ];
+
+        class WebAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playLaser() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(110, this.ctx.currentTime + 0.2);
+
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.2);
+            }
+
+            playExplosion() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                // Noise buffer for blast
+                const bufferSize = this.ctx.sampleRate * 0.3;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1000, this.ctx.currentTime);
+                filter.frequency.linearRampToValueAtTime(100, this.ctx.currentTime + 0.3);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                noise.start();
+                noise.stop(this.ctx.currentTime + 0.3);
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(180, this.ctx.currentTime);
+                osc.frequency.setValueAtTime(130, this.ctx.currentTime + 0.15);
+
+                gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.35);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.35);
+            }
+
+            playScanner() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1046.5, this.ctx.currentTime + 0.25);
+
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            }
+
+            playVictory() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.12);
+
+                    gain.gain.setValueAtTime(0.3, this.ctx.currentTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.12 + 0.4);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + idx * 0.12);
+                    osc.stop(this.ctx.currentTime + idx * 0.12 + 0.4);
+                });
+            }
+        }
+
+        const audio = new WebAudioEngine();
+
+        let vocabularyList = [];
+        let activeQueue = [];
+        let reviewQueue = [];
+        let learnedHistory = [];
+        
+        let currentMode = 1; // 1 = Antonym Identification, 2 = Falling Asteroid Rain
+        let currentItem = null;
+        let score = 0;
+        let fuel = 500;
+        const MAX_FUEL = 500;
+        let streak = 0;
+        let maxStreak = 0;
+        let questionStartTime = 0;
+        let gameActive = false;
+        let answerLocked = false;
+
+        // Mode 2 Falling Asteroids
+        let fallingAsteroids = [];
+        let rainAnimFrame = null;
+        let rainStartTime = 0;
+
+        // Canvas & visual laser particle engine
+        let canvas, ctx;
+        let stars = [];
+        let lasers = [];
+        let particles = [];
+
+        window.onload = function () {
+            canvas = document.getElementById('spaceCanvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            initStarfield();
+            requestAnimationFrame(renderCanvasLoop);
+
+            loadVocabularyFromStorage();
+        };
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initStarfield() {
+            stars = [];
+            const count = Math.floor((window.innerWidth * window.innerHeight) / 3000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    size: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 0.8 + 0.2,
+                    alpha: Math.random() * 0.8 + 0.2
+                });
+            }
+        }
+
+        function renderCanvasLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Render glowing stars background
+            for (let s of stars) {
+                s.y += s.speed;
+                if (s.y > canvas.height) {
+                    s.y = 0;
+                    s.x = Math.random() * canvas.width;
+                }
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Render laser shots
+            for (let i = lasers.length - 1; i >= 0; i--) {
+                let l = lasers[i];
+                l.progress += l.speed;
+                
+                const curX = l.startX + (l.targetX - l.startX) * l.progress;
+                const curY = l.startY + (l.targetY - l.startY) * l.progress;
+
+                ctx.strokeStyle = '#00f3ff';
+                ctx.lineWidth = 4;
+                ctx.shadowColor = '#00f3ff';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.moveTo(l.startX + (l.targetX - l.startX) * Math.max(0, l.progress - 0.15),
+                           l.startY + (l.targetY - l.startY) * Math.max(0, l.progress - 0.15));
+                ctx.lineTo(curX, curY);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                if (l.progress >= 1) {
+                    createExplosionParticles(l.targetX, l.targetY);
+                    if (l.onComplete) l.onComplete();
+                    lasers.splice(i, 1);
+                }
+            }
+
+            // Render explosion particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+                p.size *= 0.96;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1.0;
+            }
+
+            // Mode 2 Falling Asteroids Canvas Overlay Render
+            if (gameActive && currentMode === 2) {
+                renderFallingAsteroidsCanvas();
+            }
+
+            requestAnimationFrame(renderCanvasLoop);
+        }
+
+        function createExplosionParticles(x, y) {
+            const colors = ['#00f3ff', '#ff007f', '#ffd700', '#ffffff'];
+            for (let i = 0; i < 24; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 5 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1.0
+                });
+            }
+        }
+
+        function fireLaserToTarget(targetX, targetY, callback) {
+            audio.playLaser();
+            const ship = document.getElementById('shipElement');
+            const rect = ship ? ship.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 80 };
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top;
+
+            lasers.push({
+                startX: startX,
+                startY: startY,
+                targetX: targetX,
+                targetY: targetY,
+                progress: 0,
+                speed: 0.08,
+                onComplete: callback
+            });
+        }
+
+        function loadVocabularyFromStorage() {
+            try {
+                const stored = localStorage.getItem('reverse_pole_vocab');
+                if (stored) {
+                    vocabularyList = JSON.parse(stored);
+                } else {
+                    vocabularyList = JSON.parse(JSON.stringify(DEFAULT_VOCABULARY));
+                }
+            } catch (e) {
+                vocabularyList = JSON.parse(JSON.stringify(DEFAULT_VOCABULARY));
+            }
+        }
+
+        function saveVocabularyToStorage() {
+            try {
+                localStorage.setItem('reverse_pole_vocab', JSON.stringify(vocabularyList));
+            } catch (e) {
+                console.error('Could not save to localStorage', e);
+            }
+        }
+
+        function startGame(mode = 1) {
+            audio.init();
+            currentMode = mode;
+            score = 0;
+            fuel = MAX_FUEL;
+            streak = 0;
+            maxStreak = 0;
+            reviewQueue = [];
+            learnedHistory = [];
+            gameActive = true;
+
+            // Clone vocabulary list into active queue
+            activeQueue = JSON.parse(JSON.stringify(vocabularyList));
+            // Shuffle queue
+            activeQueue.sort(() => Math.random() - 0.5);
+
+            document.getElementById('startModal').classList.add('hidden');
+            document.getElementById('endModal').classList.add('hidden');
+
+            updateHUD();
+            updateModeUI();
+            nextQuestion();
+        }
+
+        function switchGameMode(mode) {
+            if (currentMode === mode && gameActive) return;
+            currentMode = mode;
+            updateModeUI();
+            if (gameActive) {
+                if (currentItem && !answerLocked) activeQueue.unshift(currentItem);
+                nextQuestion();
+            }
+        }
+
+        function updateModeUI() {
+            const btn1 = document.getElementById('modeBtn1');
+            const btn2 = document.getElementById('modeBtn2');
+            const subTitle = document.getElementById('levelSubtitle');
+
+            if (currentMode === 1) {
+                btn1.className = "px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 shadow-md transition font-bold";
+                btn2.className = "px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition font-bold";
+                subTitle.textContent = "שלב 1: משימת ניגודים";
+                document.getElementById('gridWrapper').classList.remove('hidden');
+                document.getElementById('instructionHint').innerHTML = 'לחץ/י על האסטרואיד הנכון לשיגור לייזר | לחץ/י על <i class="fa-solid fa-magnifying-glass text-yellow-400 mx-0.5"></i> להצגת פירוש המילה (-20 דלק)';
+                cancelAnimationFrame(rainAnimFrame);
+            } else {
+                btn2.className = "px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 shadow-md transition font-bold";
+                btn1.className = "px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition font-bold";
+                subTitle.textContent = "שלב 2: גשם אסטרואידים";
+                document.getElementById('gridWrapper').classList.add('hidden');
+                document.getElementById('instructionHint').innerHTML = 'לחץ/י על האסטרואיד הנופל בתוך הלוח שמכיל את המילה ההפוכה המתאימה למשפט!';
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('scoreText').textContent = score;
+            document.getElementById('fuelText').textContent = `${fuel} / ${MAX_FUEL}`;
+            document.getElementById('multiplierText').textContent = `x${Math.min(5, Math.floor(streak / 2) + 1)}`;
+
+            const fuelPercent = Math.max(0, Math.min(100, (fuel / MAX_FUEL) * 100));
+            const fuelBar = document.getElementById('fuelBar');
+            fuelBar.style.width = `${fuelPercent}%`;
+
+            if (fuel < 120) {
+                fuelBar.classList.add('fuel-low');
+            } else {
+                fuelBar.classList.remove('fuel-low');
+            }
+
+            const reviewBadge = document.getElementById('reviewBadge');
+            const reviewCount = document.getElementById('reviewCount');
+            if (reviewQueue.length > 0) {
+                reviewBadge.classList.remove('hidden');
+                reviewCount.textContent = reviewQueue.length;
+            } else {
+                reviewBadge.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            if (!gameActive) return;
+
+            if (fuel <= 0) {
+                endGame(false);
+                return;
+            }
+
+            // Decide whether to pick from activeQueue or reviewQueue
+            if (reviewQueue.length > 0 && (Math.random() < 0.4 || activeQueue.length === 0)) {
+                currentItem = reviewQueue.shift();
+            } else if (activeQueue.length > 0) {
+                currentItem = activeQueue.shift();
+            } else if (reviewQueue.length > 0) {
+                currentItem = reviewQueue.shift();
+            } else {
+                // Victory! All words completed!
+                endGame(true);
+                return;
+            }
+
+            questionStartTime = Date.now();
+            answerLocked = false;
+            updateHUD();
+
+            // Render target prompt card
+            document.getElementById('promptSentence').innerHTML = `
+                <span class="text-cyan-300 font-bold">"${currentItem.sourceWord}"</span> – ${currentItem.sentence}
+            `;
+
+            document.getElementById('promptQuestion').innerHTML = `
+                <span>השלם/י את המילה ההפוכה ל-<strong class="text-white underline">${currentItem.sourceWord}</strong>:</span>
+                <span class="text-amber-300 font-extrabold text-base sm:text-lg">"${currentItem.oppositeSentence}"</span>
+                <button onclick="openScannerModal()" class="mr-2 px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 rounded-xl border border-yellow-500/40 text-xs font-bold transition flex items-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>פירוש המילה</span>
+                </button>
+            `;
+
+            if (currentMode === 1) {
+                renderMode1Grid();
+            } else {
+                startMode2AsteroidRain();
+            }
+        }
+
+        function renderMode1Grid() {
+            const grid = document.getElementById('asteroidGrid');
+            grid.innerHTML = '';
+
+            // Combine correct option and distractors
+            const options = [
+                { word: currentItem.correct, hint: currentItem.correctHint, isCorrect: true },
+                ...currentItem.distractors.map(d => ({ word: d.word, hint: d.hint, isCorrect: false }))
+            ];
+
+            // Shuffle options
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach((opt, idx) => {
+                const card = document.createElement('div');
+                card.className = 'asteroid-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer select-none relative group overflow-hidden';
+                const safeHint = opt.hint.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center font-bold text-xs">
+                            ${idx + 1}
+                        </span>
+                        <i class="fa-solid fa-meteor text-cyan-400/40 group-hover:text-cyan-300 transition-colors"></i>
+                    </div>
+                    <div class="text-center py-2">
+                        <h3 class="text-xl sm:text-2xl font-black text-white glow-text group-hover:scale-105 transition-transform">${opt.word}</h3>
+                    </div>
+                    <div class="hint-container text-center mt-1 min-h-[28px] flex items-center justify-center">
+                        <button onclick="revealAsteroidHint(event, this, '${safeHint}')" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg border border-amber-500/40 text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
+                            <i class="fa-solid fa-lightbulb"></i> חשוף רמז (-10 דלק)
+                        </button>
+                    </div>
+                `;
+
+                card.onclick = (e) => {
+                    if (answerLocked) return;
+                    answerLocked = true;
+                    const rect = card.getBoundingClientRect();
+                    const targetX = rect.left + rect.width / 2;
+                    const targetY = rect.top + rect.height / 2;
+
+                    fireLaserToTarget(targetX, targetY, () => {
+                        handleAnswerSelection(opt.isCorrect, card);
+                    });
+                };
+
+                grid.appendChild(card);
+            });
+        }
+
+        function revealAsteroidHint(event, btnElement, hintText) {
+            event.stopPropagation();
+            if (fuel < 10) return;
+            audio.playScanner();
+            fuel = Math.max(0, fuel - 10);
+            updateHUD();
+
+            const container = btnElement.parentElement;
+            container.innerHTML = `<span class="text-[11px] text-cyan-200/90 font-medium animate-pulse">${hintText}</span>`;
+        }
+
+        function startMode2AsteroidRain() {
+            cancelAnimationFrame(rainAnimFrame);
+            fallingAsteroids = [];
+            rainStartTime = Date.now();
+
+            const options = [
+                { word: currentItem.correct, hint: currentItem.correctHint, isCorrect: true },
+                ...currentItem.distractors.map(d => ({ word: d.word, hint: d.hint, isCorrect: false }))
+            ];
+            options.sort(() => Math.random() - 0.5);
+
+            const screenW = window.innerWidth;
+            const promptEl = document.getElementById('promptCard');
+            const promptBottom = promptEl ? promptEl.getBoundingClientRect().bottom : 90;
+            const startY = Math.max(130, promptBottom + 60);
+            const colWidth = Math.min(screenW / options.length, 180);
+            const totalWidth = colWidth * options.length;
+            const startX = (screenW - totalWidth) / 2;
+
+            options.forEach((opt, idx) => {
+                fallingAsteroids.push({
+                    x: startX + idx * colWidth + colWidth / 2,
+                    y: startY - Math.random() * 60,
+                    radius: 42,
+                    speed: Math.random() * 0.8 + 1.25,
+                    word: opt.word,
+                    hint: opt.hint,
+                    isCorrect: opt.isCorrect,
+                    hit: false
+                });
+            });
+
+            rainAnimFrame = requestAnimationFrame(updateFallingAsteroids);
+        }
+
+        function updateFallingAsteroids() {
+            if (!gameActive || currentMode !== 2 || answerLocked) return;
+
+            const elapsed = Date.now() - rainStartTime;
+            const isFalling = elapsed >= 2000; // השהיה של 2 שניות לקריאה מוקדמת
+
+            const bottomLimit = window.innerHeight - 150;
+            let allFallen = true;
+
+            for (let ast of fallingAsteroids) {
+                if (!ast.hit) {
+                    if (isFalling) {
+                        ast.y += ast.speed;
+                    }
+                    if (ast.y < bottomLimit) {
+                        allFallen = false;
+                    }
+                }
+            }
+
+            if (allFallen) {
+                answerLocked = true;
+                // Time out / None selected in Mode 2
+                audio.playWrong();
+                showFloatingFeedback('-40 דלק', false);
+                fuel = Math.max(0, fuel - 40);
+                streak = 0;
+                addToReviewQueue(currentItem);
+                nextQuestion();
+                return;
+            }
+
+            rainAnimFrame = requestAnimationFrame(updateFallingAsteroids);
+        }
+
+        function renderFallingAsteroidsCanvas() {
+            if (!fallingAsteroids || fallingAsteroids.length === 0) return;
+
+            const elapsed = Date.now() - rainStartTime;
+            if (elapsed < 2000) {
+                const timeLeft = Math.ceil((2000 - elapsed) / 1000);
+                ctx.save();
+                ctx.fillStyle = '#ffd700';
+                ctx.font = 'bold 16px Rubik, Heebo, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = 10;
+                ctx.fillText(`⏳ זמן קריאה: ${timeLeft} שניות...`, canvas.width / 2, Math.max(95, (fallingAsteroids[0] ? fallingAsteroids[0].y : 95) - 80));
+                ctx.restore();
+            }
+
+            fallingAsteroids.forEach(ast => {
+                if (ast.hit) return;
+
+                // Draw asteroid circle
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(ast.x, ast.y, ast.radius, 0, Math.PI * 2);
+                ctx.fillStyle = elapsed < 2000 ? 'rgba(30, 41, 89, 0.95)' : 'rgba(22, 25, 54, 0.9)';
+                ctx.fill();
+                ctx.lineWidth = elapsed < 2000 ? 3 : 2.5;
+                ctx.strokeStyle = elapsed < 2000 ? '#ffd700' : '#00f3ff';
+                ctx.stroke();
+
+                // Text word
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 16px Rubik, Heebo, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ast.word, ast.x, ast.y - 4);
+
+                ctx.restore();
+            });
+        }
+
+        // Click handler for falling asteroids on canvas in Mode 2
+        window.addEventListener('click', function(e) {
+            if (!gameActive || currentMode !== 2 || answerLocked) return;
+            if (!document.getElementById('scannerModal').classList.contains('hidden')) return;
+
+            const clickX = e.clientX;
+            const clickY = e.clientY;
+
+            for (let ast of fallingAsteroids) {
+                if (ast.hit) continue;
+                const dist = Math.hypot(clickX - ast.x, clickY - ast.y);
+                if (dist <= ast.radius + 10) {
+                    ast.hit = true;
+                    answerLocked = true;
+                    cancelAnimationFrame(rainAnimFrame);
+                    fireLaserToTarget(ast.x, ast.y, () => {
+                        handleAnswerSelection(ast.isCorrect, null);
+                    });
+                    break;
+                }
+            }
+        });
+
+        function handleAnswerSelection(isCorrect, cardElement) {
+            const timeTaken = (Date.now() - questionStartTime) / 1000;
+            const isSpeedBonus = timeTaken < 4.5;
+
+            if (isCorrect) {
+                audio.playExplosion();
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+
+                const multiplier = Math.min(5, Math.floor(streak / 2) + 1);
+                let addedScore = 100 * multiplier;
+                if (isSpeedBonus) addedScore += 50;
+
+                score += addedScore;
+                fuel = Math.min(MAX_FUEL, fuel + 40);
+
+                if (isSpeedBonus) {
+                    triggerSpeedBonusUI();
+                }
+
+                showFloatingFeedback(`+${addedScore}`, true);
+
+                // Add to learned list if not present
+                if (!learnedHistory.some(item => item.id === currentItem.id)) {
+                    learnedHistory.push(currentItem);
+                }
+
+                if (cardElement) {
+                    cardElement.classList.add('border-emerald-400', 'bg-emerald-900/50');
+                }
+
+                setTimeout(() => {
+                    nextQuestion();
+                }, 700);
+
+            } else {
+                audio.playWrong();
+                streak = 0;
+                fuel = Math.max(0, fuel - 50);
+
+                showFloatingFeedback('-50 דלק', false);
+                addToReviewQueue(currentItem);
+
+                if (cardElement) {
+                    cardElement.classList.add('border-rose-500', 'bg-rose-950/60');
+                }
+
+                setTimeout(() => {
+                    nextQuestion();
+                }, 850);
+            }
+        }
+
+        function addToReviewQueue(item) {
+            if (!reviewQueue.some(r => r.id === item.id)) {
+                reviewQueue.push(item);
+            }
+        }
+
+        function showFloatingFeedback(text, isPositive) {
+            const container = document.createElement('div');
+            container.className = `score-popup text-xl sm:text-2xl ${isPositive ? 'text-neonGreen glow-text' : 'text-rose-500'}`;
+            container.style.left = '50%';
+            container.style.top = '40%';
+            container.textContent = text;
+            document.body.appendChild(container);
+
+            setTimeout(() => {
+                if (container.parentNode) {
+                    container.parentNode.removeChild(container);
+                }
+            }, 1200);
+        }
+
+        function triggerSpeedBonusUI() {
+            const bonusText = document.getElementById('bonusText');
+            bonusText.classList.remove('hidden');
+            setTimeout(() => {
+                bonusText.classList.add('hidden');
+            }, 1500);
+        }
+
+        function openScannerModal() {
+            if (!currentItem || fuel < 20) return;
+            audio.playScanner();
+
+            fuel = Math.max(0, fuel - 20);
+            updateHUD();
+
+            document.getElementById('scannerTargetWord').textContent = currentItem.sourceWord;
+            document.getElementById('scannerSentence').textContent = ` פירוש המילה: "${currentItem.sourceDefinition}". רמז לניגוד: ${currentItem.correctHint}`;
+            document.getElementById('scannerModal').classList.remove('hidden');
+        }
+
+        function closeScannerModal() {
+            document.getElementById('scannerModal').classList.add('hidden');
+        }
+
+        function openTeacherEditor() {
+            const list = document.getElementById('teacherEditorList');
+            list.innerHTML = '';
+
+            vocabularyList.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900/90 p-4 rounded-2xl border border-indigo-500/30 space-y-3';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-xs text-indigo-300 font-bold border-b border-slate-800 pb-2">
+                        <span>מילה #${index + 1}</span>
+                        <button onclick="deleteVocabItem(${index})" class="text-rose-400 hover:text-rose-300 transition">
+                            <i class="fa-solid fa-trash ml-1"></i> מחק
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">מילת מקור:</label>
+                            <input type="text" id="srcWord_${index}" value="${item.sourceWord}" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-white focus:border-indigo-400 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">פירוש המקור:</label>
+                            <input type="text" id="srcDef_${index}" value="${item.sourceDefinition}" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-white focus:border-indigo-400 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">משפט מקור ההקשר:</label>
+                        <input type="text" id="srcSent_${index}" value="${item.sentence}" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-white focus:border-indigo-400 outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-emerald-400 mb-1">מילה הפוכה נכונה:</label>
+                            <input type="text" id="corrWord_${index}" value="${item.correct}" class="w-full bg-slate-950 border border-emerald-500/50 rounded-xl p-2 text-xs text-emerald-300 font-bold focus:border-emerald-400 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-emerald-400 mb-1">רמז/פירוש המילה ההפוכה:</label>
+                            <input type="text" id="corrHint_${index}" value="${item.correctHint}" class="w-full bg-slate-950 border border-emerald-500/50 rounded-xl p-2 text-xs text-emerald-300 focus:border-emerald-400 outline-none">
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            // Add button to introduce a new word
+            const addBtn = document.createElement('button');
+            addBtn.className = "w-full py-3 bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-500/40 text-indigo-300 font-bold text-xs rounded-2xl transition flex items-center justify-center gap-2";
+            addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> הוסף מילה וניגוד חדשים למאגר';
+            addBtn.onclick = addNewVocabTemplate;
+            list.appendChild(addBtn);
+
+            document.getElementById('teacherModal').classList.remove('hidden');
+        }
+
+        function addNewVocabTemplate() {
+            vocabularyList.push({
+                id: Date.now(),
+                sourceWord: "חדש",
+                sourceDefinition: "הגדרה",
+                sentence: "משפט הדגמה עם המילה חדש.",
+                oppositeSentence: "משפט השלמה עם המילה ה___.",
+                correct: "ישן",
+                correctHint: "אינו חדש",
+                distractors: [
+                    { word: "גבוה", hint: "בעל גובה רב" },
+                    { word: "קטן", hint: "בעל מידות מועטות" },
+                    { word: "יפה", hint: "נאה למראה" }
+                ]
+            });
+            openTeacherEditor();
+        }
+
+        function closeTeacherEditor() {
+            document.getElementById('teacherModal').classList.add('hidden');
+        }
+
+        function saveTeacherEdits() {
+            vocabularyList.forEach((item, index) => {
+                const srcW = document.getElementById(`srcWord_${index}`);
+                const srcD = document.getElementById(`srcDef_${index}`);
+                const srcS = document.getElementById(`srcSent_${index}`);
+                const corrW = document.getElementById(`corrWord_${index}`);
+                const corrH = document.getElementById(`corrHint_${index}`);
+
+                if (srcW && srcD && srcS && corrW && corrH) {
+                    item.sourceWord = srcW.value.trim();
+                    item.sourceDefinition = srcD.value.trim();
+                    item.sentence = srcS.value.trim();
+                    item.correct = corrW.value.trim();
+                    item.correctHint = corrH.value.trim();
+                }
+            });
+            saveVocabularyToStorage();
+            closeTeacherEditor();
+            if (gameActive) nextQuestion();
+        }
+
+        function resetTeacherDefaults() {
+            vocabularyList = JSON.parse(JSON.stringify(DEFAULT_VOCABULARY));
+            saveVocabularyToStorage();
+            openTeacherEditor();
+        }
+
+        function deleteVocabItem(index) {
+            if (vocabularyList.length <= 1) return;
+            vocabularyList.splice(index, 1);
+            openTeacherEditor();
+        }
+
+        function triggerVictoryFireworks() {
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    if (!document.getElementById('endModal').classList.contains('hidden')) {
+                        const targetX = Math.random() * (window.innerWidth * 0.8) + window.innerWidth * 0.1;
+                        const targetY = Math.random() * (window.innerHeight * 0.5) + window.innerHeight * 0.1;
+                        createExplosionParticles(targetX, targetY);
+                        audio.playLaser();
+                    }
+                }, i * 250);
+            }
+        }
+
+        function endGame(isVictory) {
+            gameActive = false;
+            cancelAnimationFrame(rainAnimFrame);
+
+            if (isVictory) {
+                audio.playVictory();
+                document.getElementById('endTitle').textContent = "המשימה הושלמה בהצלחה!";
+                document.getElementById('endSubtitle').textContent = "כל הכבוד! חקרת את כל הניגודים והשלמת את המשימה בהצטיינות.";
+                document.getElementById('endHeaderIcon').className = "w-20 h-20 mx-auto mb-3 bg-yellow-500/20 rounded-3xl border-2 border-yellow-400 flex items-center justify-center text-yellow-300 text-4xl shadow-neon-gold";
+                document.getElementById('endHeaderIcon').innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                triggerVictoryFireworks();
+            } else {
+                audio.playWrong();
+                document.getElementById('endTitle').textContent = "הדלק אזל!";
+                document.getElementById('endSubtitle').textContent = "החללית נתקעה בחלל ללא דלק. נסה/י שוב כדי לשפר את התוצאה!";
+                document.getElementById('endHeaderIcon').className = "w-20 h-20 mx-auto mb-3 bg-rose-500/20 rounded-3xl border-2 border-rose-500 flex items-center justify-center text-rose-400 text-4xl shadow-neon-pink";
+                document.getElementById('endHeaderIcon').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            }
+
+            // WOW Score Popup & Counter Animation
+            const finalScoreElem = document.getElementById('finalScore');
+            const scoreCard = document.getElementById('finalScoreCard');
+
+            scoreCard.classList.remove('wow-score-anim');
+            void scoreCard.offsetWidth; // Trigger DOM reflow for CSS animation reset
+            scoreCard.classList.add('wow-score-anim');
+
+            const targetScore = score;
+            const duration = 1200;
+            const startTime = performance.now();
+
+            function animateScoreCount(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                const val = Math.floor(easeProgress * targetScore);
+                finalScoreElem.textContent = val;
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateScoreCount);
+                } else {
+                    finalScoreElem.textContent = targetScore;
+                }
+            }
+
+            requestAnimationFrame(animateScoreCount);
+
+            document.getElementById('finalStreak').textContent = maxStreak;
+            document.getElementById('finalLearned').textContent = learnedHistory.length;
+
+            // Generate word summary table
+            const summaryContainer = document.getElementById('learnedWordsList');
+            summaryContainer.innerHTML = '';
+
+            if (learnedHistory.length === 0) {
+                summaryContainer.innerHTML = '<p class="text-slate-400 text-center py-2">טרם הושלמו מילים בסבב זה.</p>';
+            } else {
+                learnedHistory.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between items-center p-2 rounded-xl bg-slate-900/90 border border-slate-800";
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <span class="text-cyan-300 font-bold">${item.sourceWord}</span>
+                            <span class="text-slate-500">↔</span>
+                            <span class="text-emerald-400 font-bold">${item.correct}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400">${item.correctHint}</span>
+                    `;
+                    summaryContainer.appendChild(row);
+                });
+            }
+
+            // Action buttons configuration (Direct level transition for Stage 1)
+            const actionContainer = document.getElementById('endActionButtons');
+            if (isVictory && currentMode === 1) {
+                actionContainer.innerHTML = `
+                    <button onclick="startNextLevel()" class="flex-1 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg rounded-2xl shadow-neon-gold transform active:scale-95 transition flex items-center justify-center gap-2">
+                        <span>עבור לשלב 2 (גשם אסטרואידים)</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <button onclick="restartGame()" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-black text-base sm:text-lg rounded-2xl transform active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>שחק שוב שלב 1</span>
+                    </button>
+                `;
+            } else {
+                actionContainer.innerHTML = `
+                    <button onclick="restartGame()" class="flex-1 py-3.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-base sm:text-lg rounded-2xl shadow-neon-cyan transform active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>שחק שוב</span>
+                    </button>
+                    <button onclick="goToMainMenu()" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-black text-base sm:text-lg rounded-2xl transform active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-house"></i>
+                        <span>תפריט ראשי</span>
+                    </button>
+                `;
+            }
+
+            document.getElementById('endModal').classList.remove('hidden');
+        }
+
+        function startNextLevel() {
+            startGame(2);
+        }
+
+        function restartGame() {
+            startGame(currentMode);
+        }
+
+        function goToMainMenu() {
+            gameActive = false;
+            cancelAnimationFrame(rainAnimFrame);
+            document.getElementById('endModal').classList.add('hidden');
+            document.getElementById('startModal').classList.remove('hidden');
+        }
+
+        function toggleSound() {
+            audio.enabled = !audio.enabled;
+            const icon = document.getElementById('soundIcon');
+            if (audio.enabled) {
+                icon.className = "fa-solid fa-volume-high text-lg text-cyan-300";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-lg text-slate-500";
+            }
+        }
+    </script>
+</body>
+</html>

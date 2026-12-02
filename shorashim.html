@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מאפיית הפעלים - משחק הבניינים לכיתה ו׳</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Rubik & Heebo for crisp Hebrew typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&amp;family=Rubik:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Rubik', 'Heebo', sans-serif;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 45%, #ffedd5 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+    .bakery-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 2px solid #fde68a;
+      box-shadow: 0 14px 35px -10px rgba(180, 83, 9, 0.16);
+    }
+    .letter-tile {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+    .letter-tile:active {
+      transform: scale(0.94);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #fef3c7; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 999px; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.left-1\/2{left:50%}.top-0{top:0px}.top-4{top:1rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[100\]{z-index:100}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-20{height:5rem}.h-24{height:6rem}.h-9{height:2.25rem}.max-h-\[88vh\]{max-height:88vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.w-11{width:2.75rem}.w-11\/12{width:91.666667%}.w-14{width:3.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.select-all{-webkit-user-select:all;user-select:all}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170 / var(--tw-border-opacity, 1))}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116 / var(--tw-border-opacity, 1))}.border-purple-200{--tw-border-opacity:1;border-color:rgb(233 213 255 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/40{background-color:rgb(255 251 235 / 0.4)}.bg-amber-50\/90{background-color:rgb(255 251 235 / 0.9)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/40{background-color:rgb(238 242 255 / 0.4)}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-950{--tw-bg-opacity:1;background-color:rgb(30 27 75 / var(--tw-bg-opacity, 1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213 / var(--tw-bg-opacity, 1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-50\/40{background-color:rgb(255 241 242 / 0.4)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/75{background-color:rgb(15 23 42 / 0.75)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/50{background-color:rgb(255 255 255 / 0.5)}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/85{background-color:rgb(255 255 255 / 0.85)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-100{--tw-gradient-from:#fef3c7 var(--tw-gradient-from-position);--tw-gradient-to:rgb(254 243 199 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-300{--tw-gradient-from:#fcd34d var(--tw-gradient-from-position);--tw-gradient-to:rgb(252 211 77 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-50{--tw-gradient-from:#fffbeb var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 251 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-50{--tw-gradient-from:#eef2ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(238 242 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-50{--tw-gradient-from:#fff1f2 var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 241 242 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-orange-100{--tw-gradient-to:rgb(255 237 213 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #ffedd5 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-orange-400{--tw-gradient-to:rgb(251 146 60 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fb923c var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-orange-500{--tw-gradient-to:rgb(249 115 22 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f97316 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-50{--tw-gradient-to:rgb(250 245 255 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #faf5ff var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-yellow-400{--tw-gradient-to:rgb(250 204 21 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #facc15 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-100{--tw-gradient-to:#fef3c7 var(--tw-gradient-to-position)}.to-amber-50{--tw-gradient-to:#fffbeb var(--tw-gradient-to-position)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.to-indigo-100{--tw-gradient-to:#e0e7ff var(--tw-gradient-to-position)}.to-orange-100{--tw-gradient-to:#ffedd5 var(--tw-gradient-to-position)}.to-orange-50\/70{--tw-gradient-to:rgb(255 247 237 / 0.7) var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-rose-400{--tw-gradient-to:#fb7185 var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:0.75rem}.pr-1{padding-right:0.25rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-800\/80{color:rgb(146 64 14 / 0.8)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-900\/70{color:rgb(120 53 15 / 0.7)}.text-amber-900\/90{color:rgb(120 53 15 / 0.9)}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-600\/80{color:rgb(5 150 105 / 0.8)}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12 / var(--tw-text-opacity, 1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12 / var(--tw-text-opacity, 1))}.text-orange-800{--tw-text-opacity:1;color:rgb(154 52 18 / var(--tw-text-opacity, 1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18 / var(--tw-text-opacity, 1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110 / var(--tw-text-opacity, 1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-orange-500\/30{--tw-shadow-color:rgb(249 115 22 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-amber-200 *::selection{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.selection\:text-amber-900 *::selection{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.selection\:bg-amber-200::selection{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.selection\:text-amber-900::selection{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-200:hover{--tw-bg-opacity:1;background-color:rgb(254 215 170 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-50:hover{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/70:hover{background-color:rgb(255 255 255 / 0.7)}.hover\:from-amber-600:hover{--tw-gradient-from:#d97706 var(--tw-gradient-from-position);--tw-gradient-to:rgb(217 119 6 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-emerald-600:hover{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-orange-600:hover{--tw-gradient-to:#ea580c var(--tw-gradient-to-position)}.hover\:to-teal-700:hover{--tw-gradient-to:#0f766e var(--tw-gradient-to-position)}.hover\:text-amber-950:hover{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.hover\:shadow-xl:hover{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:border-rose-500:focus{--tw-border-opacity:1;border-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-4:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-200\/50:focus{--tw-ring-color:rgb(253 230 138 / 0.5)}.focus\:ring-emerald-200:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(167 243 208 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:gap-3{gap:0.75rem}.sm\:p-10{padding:2.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<body class="text-slate-800 flex flex-col justify-between selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-11/12 max-w-md"></div>
+
+  <!-- Top Navigation Header (Clean Student View) -->
+  <header class="w-full bg-white/90 backdrop-blur-md border-b-2 border-amber-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Secret Teacher Trigger (5 quick taps on cupcake) -->
+      <div class="flex items-center gap-2.5">
+        <button id="secret-cupcake-btn" type="button" title="מאפיית הפעלים" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white text-2xl flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition cursor-pointer select-none">
+          🧁
+        </button>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-amber-900 leading-tight">מאפיית הפעלים</h1>
+          <p class="text-xs text-amber-700 font-medium">שורשים ובניינים • כיתה ו׳</p>
+        </div>
+      </div>
+
+      <!-- Active Student Info & Score Badge -->
+      <div id="header-player-bar" class="hidden flex-wrap items-center gap-2 sm:gap-3">
+        <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-1.5">
+          <span>👨‍🍳</span>
+          <span id="hdr-student-name">תלמיד/ה</span>
+          <span class="text-amber-400">|</span>
+          <span id="hdr-student-class" class="text-orange-700">כיתה</span>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black text-emerald-800 flex items-center gap-1.5 shadow-inner">
+          <span>⭐ ניקוד:</span>
+          <span id="hdr-score" class="text-base text-emerald-700">0</span>
+          <span class="text-emerald-600/80 font-semibold">/ 210</span>
+        </div>
+      </div>
+
+      <!-- Utility Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-open-recipe-book" type="button" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+          <span>📖</span>
+          <span class="hidden sm:inline">ספר התבניות</span>
+        </button>
+        <button id="btn-open-student-leaderboard" type="button" class="px-3 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+          <span>🏆</span>
+          <span class="hidden sm:inline">טבלת מובילים</span>
+        </button>
+        <button id="btn-toggle-sound" type="button" title="הפעל/השתק צלילים" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base transition cursor-pointer">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- ==================== SCREEN 0: STUDENT LOGIN ==================== -->
+    <section id="screen-login" class="bakery-card rounded-3xl p-6 sm:p-10 animate-pop max-w-xl mx-auto w-full">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 text-4xl shadow-lg mb-4 animate-float">
+          🥐
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mb-2">ברוכים הבאים למאפיית הפעלים!</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          במאפייה שלנו לשים שורשים, יוצקים לתבניות של <strong class="text-amber-800">5 הבניינים</strong>, ומגלים איך כל פועל נולד!
+        </p>
+      </div>
+
+      <form id="student-login-form" class="space-y-4">
+        <!-- Room Code Input -->
+        <div>
+          <label for="input-room-code" class="block text-sm font-extrabold text-amber-950 mb-1.5">
+            🔑 קוד החדר של המורה:
+          </label>
+          <input id="input-room-code" type="text" required="" placeholder="הקלידו את קוד השיעור שקיבלתם מהמורה..." class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-200/50 outline-none text-base font-bold text-slate-800 bg-amber-50/40 transition">
+          <p id="locked-room-hint" class="hidden text-xs text-emerald-700 font-bold mt-1">
+            ✓ קוד החדר הוגדר אוטומטית מהקישור של המורה
+          </p>
+        </div>
+
+        <!-- Student Name Input -->
+        <div>
+          <label for="input-student-name" class="block text-sm font-extrabold text-amber-950 mb-1.5">
+            👨‍🍳 השם המלא שלך:
+          </label>
+          <input id="input-student-name" type="text" required="" placeholder="לדוגמה: נועה כהן" class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-200/50 outline-none text-base font-bold text-slate-800 bg-white transition">
+        </div>
+
+        <!-- Class Free-Text + Quick Select Buttons -->
+        <div>
+          <label for="input-student-class" class="block text-sm font-extrabold text-amber-950 mb-1.5">
+            🏫 הכיתה שלך (הקלידו או בחרו):
+          </label>
+          <input id="input-student-class" type="text" required="" placeholder="לדוגמה: ו׳1, ו׳2, ו׳3..." class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-200/50 outline-none text-base font-bold text-slate-800 bg-white transition mb-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">בחירה מהירה:</span>
+            <button type="button" data-quick-class="ו׳1" class="quick-class-btn px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs transition cursor-pointer">ו׳1</button>
+            <button type="button" data-quick-class="ו׳2" class="quick-class-btn px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs transition cursor-pointer">ו׳2</button>
+            <button type="button" data-quick-class="ו׳3" class="quick-class-btn px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs transition cursor-pointer">ו׳3</button>
+            <button type="button" data-quick-class="ו׳4" class="quick-class-btn px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs transition cursor-pointer">ו׳4</button>
+          </div>
+        </div>
+
+        <!-- Scoring Rules Info Box -->
+        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-950 space-y-1">
+          <div class="font-extrabold flex items-center gap-1.5">
+            <span>📋</span>
+            <span>מבנה האתגר והניקוד (סה״כ 210 נקודות):</span>
+          </div>
+          <ul class="list-disc list-inside text-amber-900/90 space-y-0.5 pr-1">
+            <li><strong>שלב 1 (ללא ניקוד):</strong> היכרות ומזיגת שורשים ל-5 תבניות הבניינים.</li>
+            <li><strong>שלב 2 (עד 90 נק׳):</strong> קילוף אותיות התבנית וזיהוי הבניין (15 נק׳ למילה, כל טעות מורידה 3 נק׳).</li>
+            <li><strong>שלב 3 (עד 120 נק׳):</strong> העברה ל״אתמול הוא...״, קילוף וזיהוי הבניין (20 נק׳ למילה, כל טעות מורידה 4 נק׳).</li>
+          </ul>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-l from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-black text-lg shadow-lg shadow-orange-500/30 hover:shadow-xl active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>נכנסים למאפייה ומתחילים!</span>
+          <span>🚀</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== STAGE PROGRESS STEPPER ==================== -->
+    <div id="stage-stepper" class="hidden mb-5">
+      <div class="bg-white/85 backdrop-blur border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
+        <div id="step-badge-1" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-white shadow">
+          <span>1️⃣</span>
+          <span>היכרות (ללא ניקוד)</span>
+        </div>
+        <div class="text-amber-300 font-bold">◀</div>
+        <div id="step-badge-2" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-500">
+          <span>2️⃣</span>
+          <span>קילוף וזיהוי (90 נק׳)</span>
+        </div>
+        <div class="text-amber-300 font-bold">◀</div>
+        <div id="step-badge-3" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-500">
+          <span>3️⃣</span>
+          <span>האתגר המלא (120 נק׳)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STAGE 1: BAKERY INTRO (NO SCORE) ==================== -->
+    <section id="screen-stage-1" class="hidden bakery-card rounded-3xl p-5 sm:p-8 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-200">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs mb-1">
+            שלב 1 מתוך 3 • שלב למידה והתנסות (ללא ניקוד)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-950">מזיגת השורש לתבניות הבניינים</h2>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 text-sky-900 px-3 py-1.5 rounded-xl text-xs font-bold">
+          💡 לחצו על כל תבנית כדי לצקת אליה את השורש!
+        </div>
+      </div>
+
+      <!-- Batter Bowl with Root -->
+      <div class="bg-gradient-to-r from-amber-100 via-orange-100 to-amber-100 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 text-center mb-6 shadow-inner">
+        <p class="text-xs sm:text-sm font-bold text-amber-900 mb-2">הבלילה שבקערה מבוססת על השורש:</p>
+        <div class="inline-flex items-center gap-3 bg-white px-6 py-3 rounded-2xl shadow-md border-2 border-amber-400">
+          <span class="text-2xl">🥣</span>
+          <span id="stage1-root-display" class="text-2xl sm:text-3xl font-black tracking-widest text-orange-600">כ - ת - ב</span>
+        </div>
+        <p class="text-xs text-amber-800 mt-2 font-medium">
+          אותו שורש בדיוק נכנס ל-5 תבניות שונות — ויוצר 5 פעלים במשמעויות שונות!
+        </p>
+      </div>
+
+      <!-- 5 Binyan Molds Grid -->
+      <div id="stage1-molds-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Stage 1 Footer Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-amber-200">
+        <div class="text-sm font-bold text-amber-900">
+          תבניות שנאפו: <span id="stage1-progress-count" class="text-orange-600 font-black">0</span> / 5
+        </div>
+        <button id="btn-stage1-next" type="button" disabled="" class="px-6 py-3.5 rounded-2xl bg-slate-300 text-slate-500 font-black text-base transition flex items-center gap-2 cursor-not-allowed">
+          <span>ממשיכים לשלב 2 (צוברים ניקוד!)</span>
+          <span>⬅️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: PEEL AFFIXES & IDENTIFY BINYAN (90 PTS) ==================== -->
+    <section id="screen-stage-2" class="hidden bakery-card rounded-3xl p-5 sm:p-8 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-200">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-900 font-extrabold text-xs mb-1">
+            שלב 2 מתוך 3 • קילוף התבנית וזיהוי הבניין
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-950">
+            מילה <span id="s2-word-num">1</span> מתוך <span id="s2-word-total">6</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-amber-900">
+            ניקוד למילה זו: <span id="s2-current-word-pts" class="text-emerald-700 font-black">15</span> / 15
+          </div>
+        </div>
+      </div>
+
+      <!-- Verb Display Card -->
+      <div class="bg-gradient-to-b from-amber-50 to-orange-50/70 border-2 border-amber-200 rounded-2xl p-5 text-center mb-5">
+        <div class="text-xs font-bold text-amber-800 mb-1">הפועל בזמן עבר (אתמול הוא...):</div>
+        <div id="s2-verb-word" class="text-3xl sm:text-4xl font-black text-slate-900 mb-2">הִתְלַבֵּשׁ</div>
+        <div id="s2-verb-sentence" class="text-sm sm:text-base text-slate-600 font-medium bg-white/80 inline-block px-4 py-1.5 rounded-xl border border-amber-200/80">
+          ״אתמול הוא <strong>הִתְלַבֵּשׁ</strong> במהירות לקראת הטיול.״
+        </div>
+      </div>
+
+      <!-- Step 2A: Peel Pattern Letters (Remains visible after peeling!) -->
+      <div id="s2-step-peel" class="mb-5">
+        <div id="s2-peel-banner" class="bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-4 transition-colors">
+          <h3 id="s2-peel-title" class="text-base font-black text-sky-950 mb-1 flex items-center gap-1.5">
+            <span>🔪</span>
+            <span>משימה א׳: קלפו את אותיות התבנית (המוספיות) כדי לחשוף את השורש!</span>
+          </h3>
+          <p id="s2-peel-desc" class="text-xs sm:text-sm text-sky-900">
+            לחצו על אותיות התחילית/התבנית שאינן שייכות לשורש (השאירו רק את 3 אותיות השורש). אם אין אותיות לקלף — לחצו על הכפתור הכחול.
+          </p>
+        </div>
+
+        <!-- Letter Tiles Container -->
+        <div id="s2-letters-container" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 my-4" dir="rtl">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="s2-no-affix-wrap" class="flex flex-wrap items-center justify-center gap-3 mt-4">
+          <button id="btn-s2-no-affix" type="button" class="px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer">
+            ✨ אין אותיות מוספיות לקלף (כל האותיות הן השורש)
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2B: Identify Binyan (Revealed directly underneath after peeling succeeds) -->
+      <div id="s2-step-binyan" class="hidden animate-pop pt-4 border-t-2 border-dashed border-amber-200">
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 mb-4 text-center">
+          <div class="text-xs font-bold text-emerald-800 mb-0.5">השורש שנחשף לאחר קילוף התבנית:</div>
+          <div id="s2-revealed-root" class="text-2xl font-black text-emerald-700 tracking-widest">ל - ב - ש</div>
+        </div>
+
+        <h3 class="text-base font-black text-amber-950 mb-3 text-center">
+          🍰 משימה ב׳: לאיזה בניין שייך הפועל <span id="s2-verb-repeat" class="text-orange-600 underline">הִתְלַבֵּשׁ</span>?
+        </h3>
+
+        <div id="s2-binyan-options" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <!-- 5 Binyan Buttons -->
+        </div>
+      </div>
+
+      <!-- Feedback Box -->
+      <div id="s2-feedback" class="hidden mt-4 p-4 rounded-2xl text-sm sm:text-base font-bold text-center"></div>
+
+      <!-- Next Word Button -->
+      <div id="s2-next-wrap" class="hidden mt-5 text-center">
+        <button id="btn-s2-next" type="button" class="px-8 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-base shadow-lg transition cursor-pointer">
+          לפועל הבא ⬅️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: FULL CHALLENGE (120 PTS) ==================== -->
+    <section id="screen-stage-3" class="hidden bakery-card rounded-3xl p-5 sm:p-8 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-200">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-900 font-extrabold text-xs mb-1">
+            שלב 3 מתוך 3 • האתגר המלא של האופים המומחים!
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-950">
+            מילה <span id="s3-word-num">1</span> מתוך <span id="s3-word-total">6</span>
+          </h2>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-amber-900">
+          ניקוד למילה זו: <span id="s3-current-word-pts" class="text-emerald-700 font-black">20</span> / 20
+        </div>
+      </div>
+
+      <!-- Original Inflected Verb Card -->
+      <div class="bg-gradient-to-b from-rose-50 to-amber-50 border-2 border-rose-200 rounded-2xl p-5 text-center mb-5">
+        <div class="text-xs font-bold text-rose-800 mb-1">הפועל הנתון במשפט:</div>
+        <div id="s3-given-word" class="text-3xl sm:text-4xl font-black text-rose-700 mb-2">יִתְקַדְּמוּ</div>
+        <div id="s3-given-sentence" class="text-sm sm:text-base text-slate-700 font-medium bg-white/90 inline-block px-4 py-1.5 rounded-xl border border-rose-200">
+          ״התלמידים <strong>יִתְקַדְּמוּ</strong> יפה בחומר הלימוד.״
+        </div>
+      </div>
+
+      <!-- Step 3A: Convert to "אתמול הוא..." -->
+      <div id="s3-step-past" class="mb-5">
+        <h3 class="text-base font-black text-amber-950 mb-3 text-center">
+          ⏪ שלב א׳: העבירו את הפועל לצורת היסוד — <span class="text-rose-600">״אתמול הוא...״</span>
+        </h3>
+        <div id="s3-past-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- 3 Past Tense Choices -->
+        </div>
+      </div>
+
+      <!-- Step 3B: Peel Pattern Letters (Remains visible after peeling!) -->
+      <div id="s3-step-peel" class="hidden animate-pop mb-5">
+        <div id="s3-peel-banner" class="bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-4 text-center transition-colors">
+          <div class="text-xs font-bold text-sky-800 mb-1">נכון מאוד! צורת העבר (אתמול הוא) היא: <strong id="s3-past-confirmed" class="text-base text-sky-950">הִתְקַדֵּם</strong></div>
+          <h3 id="s3-peel-title" class="text-base font-black text-sky-950">
+            🔪 שלב ב׳: קלפו את אותיות התבנית כדי לחשוף את השורש!
+          </h3>
+        </div>
+
+        <div id="s3-letters-container" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 my-4" dir="rtl">
+          <!-- Letter Tiles -->
+        </div>
+
+        <div id="s3-no-affix-wrap" class="text-center mt-3">
+          <button id="btn-s3-no-affix" type="button" class="px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer">
+            ✨ אין אותיות מוספיות לקלף (רק אותיות השורש)
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3C: Identify Binyan (Revealed directly underneath after peeling succeeds) -->
+      <div id="s3-step-binyan" class="hidden animate-pop pt-4 border-t-2 border-dashed border-amber-200">
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 mb-4 text-center">
+          <div class="text-xs font-bold text-emerald-800 mb-0.5">השורש שנחשף לאחר קילוף התבנית:</div>
+          <div id="s3-revealed-root" class="text-2xl font-black text-emerald-700 tracking-widest">ק - ד - מ</div>
+        </div>
+
+        <h3 class="text-base font-black text-amber-950 mb-3 text-center">
+          🍰 שלב ג׳: באיזה בניין נוצר הפועל?
+        </h3>
+
+        <div id="s3-binyan-options" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <!-- 5 Binyan Buttons -->
+        </div>
+      </div>
+
+      <!-- Feedback Box -->
+      <div id="s3-feedback" class="hidden mt-4 p-4 rounded-2xl text-sm sm:text-base font-bold text-center"></div>
+
+      <!-- Next Word Button -->
+      <div id="s3-next-wrap" class="hidden mt-5 text-center">
+        <button id="btn-s3-next" type="button" class="px-8 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-base shadow-lg transition cursor-pointer">
+          המשך ⬅️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SUMMARY SCREEN ==================== -->
+    <section id="screen-summary" class="hidden bakery-card rounded-3xl p-6 sm:p-10 animate-pop text-center max-w-2xl mx-auto w-full">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-500 text-5xl shadow-xl mb-4 animate-float">
+        🏅
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mb-1">כל הכבוד, <span id="sum-student-name" class="text-orange-600">תלמיד/ה</span>!</h2>
+      <p class="text-slate-600 font-bold text-sm sm:text-base mb-6">
+        סיימת בהצלחה את כל שלושת השלבים במאפיית הפעלים (<span id="sum-student-class">כיתה</span>)
+      </p>
+
+      <!-- Score Breakdown Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-amber-800 mb-1">שלב 2 (קילוף וזיהוי)</div>
+          <div class="text-2xl font-black text-amber-900"><span id="sum-s2-score">0</span> <span class="text-sm font-bold text-amber-700">/ 90</span></div>
+        </div>
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-rose-800 mb-1">שלב 3 (האתגר המלא)</div>
+          <div class="text-2xl font-black text-rose-900"><span id="sum-s3-score">0</span> <span class="text-sm font-bold text-rose-700">/ 120</span></div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 shadow-md">
+          <div class="text-xs font-extrabold text-emerald-800 mb-1">ציון סופי משוקלל</div>
+          <div class="text-3xl font-black text-emerald-700"><span id="sum-total-score">0</span> <span class="text-sm font-bold text-emerald-600">/ 210</span></div>
+        </div>
+      </div>
+
+      <div id="sum-save-status" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-4 inline-block mb-6">
+        ✓ הציון נשמר בהצלחה ברשימת הכיתה!
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-sum-leaderboard" type="button" class="px-6 py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-base shadow-lg transition flex items-center gap-2 cursor-pointer">
+          <span>🏆</span>
+          <span>צפייה בטבלת המובילים הכיתתית</span>
+        </button>
+        <button id="btn-play-again" type="button" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-base transition flex items-center gap-2 cursor-pointer">
+          <span>🔄</span>
+          <span>שחקו שוב</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer with Teacher Portal Entry -->
+  <footer class="w-full py-4 px-4 text-center text-xs text-amber-900/70 border-t border-amber-200/70 bg-white/50">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>מאפיית הפעלים • תרגול שורשים ובניינים לכיתה ו׳</span>
+      <button id="btn-footer-teacher-entry" type="button" class="text-amber-800/80 hover:text-amber-950 underline font-semibold transition cursor-pointer">
+        כניסת מורים
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: RECIPE BOOK (5 BINYANIM) ==================== -->
+  <div id="modal-recipe-book" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border-2 border-amber-300 animate-pop">
+      <div class="p-4 sm:p-5 border-b border-amber-200 flex items-center justify-between bg-amber-50 rounded-t-3xl">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📖</span>
+          <h3 class="text-lg sm:text-xl font-black text-amber-950">ספר המתכונים: 5 הבניינים (כיתה ו׳)</h3>
+        </div>
+        <button type="button" data-close-modal="modal-recipe-book" class="w-9 h-9 rounded-xl bg-white hover:bg-amber-100 text-slate-700 font-black text-lg flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-3 text-sm">
+        <p class="text-slate-600 font-medium mb-2">
+          כדי לזהות בניין בקלות, מעבירים תמיד את הפועל לצורת <strong>״אתמול הוא...״</strong> (עבר, נסתר) ומקשיבים לצליל ולתחיליות:
+        </p>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="font-black text-amber-900 text-base">1. בניין פָּעַל (קל)</div>
+          <div class="text-slate-700">התבנית הבסיסית ללא תחיליות נוספות בעבר. דוגמאות: <strong>כָּתַב, שָׁמַר, לָמַד, קָפַץ</strong>.</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+          <div class="font-black text-sky-900 text-base">2. בניין נִפְעַל</div>
+          <div class="text-slate-700">מתחיל בתחילית <strong>נִ׳</strong> בעבר (אתמול הוא נִ...). דוגמאות: <strong>נִכְתַּב, נִשְׁמַר, נִפְתַּח, נִסְגַּר</strong>.</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div class="font-black text-emerald-900 text-base">3. בניין הִפְעִיל</div>
+          <div class="text-slate-700">מתחיל בתחילית <strong>הִ׳</strong> ובאמצע צליל <strong>י׳</strong> (הִ--ִי-). דוגמאות: <strong>הִכְתִּיב, הִסְבִּיר, הִדְלִיק, הִזְמִין</strong>.</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
+          <div class="font-black text-purple-900 text-base">4. בניין הִתְפַּעֵל</div>
+          <div class="text-slate-700">מתחיל בתחילית <strong>הִתְ׳</strong> (ולפעמים הִזְדַּ׳ / הִסְתַּ׳). דוגמאות: <strong>הִתְלַבֵּשׁ, הִתְקַדֵּם, הִתְרַגֵּשׁ, הִתְאַמֵּן</strong>.</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+          <div class="font-black text-rose-900 text-base">5. בניין פִּיעֵל (בכתיב מלא: י׳ אחרי אות השורש הראשונה)</div>
+          <div class="text-slate-700">ללא תחילית בעבר, ובכתיב מלא מופיעה <strong>י׳</strong> אחרי אות השורש הראשונה (צליל חיריק-צירה). דוגמאות: <strong>סִיפֵּר, לִימֵּד, סִידֵּר, בִּישֵּׁל</strong>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: STUDENT LEADERBOARD (COMPETITIVE VIEW ONLY) ==================== -->
+  <div id="modal-student-leaderboard" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl border-2 border-orange-300 animate-pop">
+      <div class="p-4 sm:p-5 border-b border-orange-200 flex items-center justify-between bg-gradient-to-l from-amber-100 to-orange-100 rounded-t-3xl">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-amber-950">טבלת המובילים הכיתתית</h3>
+            <p id="lb-room-subtitle" class="text-xs font-bold text-orange-800">הקלידו קוד חדר כדי לצפות בדירוג</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="modal-student-leaderboard" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-50 text-slate-700 font-black text-lg flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <!-- Room code filter for student if not logged in yet -->
+        <div id="lb-room-lookup-bar" class="mb-4 flex gap-2">
+          <input id="lb-room-input" type="text" placeholder="הקלידו קוד חדר..." class="flex-1 px-3.5 py-2 rounded-xl border-2 border-amber-200 text-sm font-bold outline-none focus:border-amber-500">
+          <button id="btn-lb-load-room" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm cursor-pointer">הצג</button>
+        </div>
+
+        <div id="student-leaderboard-list" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: TEACHER PORTAL (DEDICATED & PASSWORD-PROTECTED) ==================== -->
+  <div id="modal-teacher-portal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 hidden">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border-2 border-indigo-300 animate-pop">
+      <!-- Teacher Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-indigo-200 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-l from-indigo-50 via-purple-50 to-indigo-100 rounded-t-3xl">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">👩‍🏫</span>
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-indigo-950">פורטל מורים • ניהול חדרים ודו״חות ציונים</h3>
+            <p class="text-xs text-indigo-700 font-medium">כל מורה מנהל/ת חדר פרטי עם קוד ייחודי וסיסמה אישית</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-open-sheets-config" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-bold text-xs flex items-center gap-1 shadow-sm cursor-pointer">
+            <span>⚙️</span>
+            <span>חיבור שרת משותף</span>
+          </button>
+          <button id="btn-close-teacher-portal" type="button" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-slate-700 font-black text-lg flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+
+        <!-- VIEW A: TEACHER AUTH (CREATE ROOM OR LOGIN TO EXISTING ROOM) -->
+        <div id="teacher-auth-view" class="max-w-lg mx-auto">
+          <!-- Tabs -->
+          <div class="grid grid-cols-2 gap-2 p-1.5 bg-indigo-50 rounded-2xl border border-indigo-200 mb-5">
+            <button id="tab-teacher-create" type="button" class="py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-indigo-600 text-white shadow transition cursor-pointer">
+              🆕 יצירת חדר חדש למורה
+            </button>
+            <button id="tab-teacher-login" type="button" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-indigo-900 hover:bg-white/70 transition cursor-pointer">
+              🔑 כניסה לחדר קיים שלי
+            </button>
+          </div>
+
+          <!-- Form 1: Create New Personal Room -->
+          <form id="form-teacher-create-room" class="space-y-4">
+            <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 text-xs text-indigo-950 leading-relaxed">
+              <strong>איך זה עובד?</strong> בחרו לעצמכם <strong>קוד חדר ייחודי</strong> (שתתנו לתלמידים) ו<strong>סיסמה אישית סודית</strong> (שרק אתם יודעים). כך אף מורה אחר לא יוכל לצפות או למחוק את הדו״חות שלכם!
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-800 mb-1">שם המורה:</label>
+              <input id="tc-teacher-name" type="text" required="" placeholder="לדוגמה: שרה לוי" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm font-bold">
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-800 mb-1">קוד חדר ייחודי לתלמידים (לפחות 4 תווים):</label>
+              <div class="flex gap-2">
+                <input id="tc-room-code" type="text" required="" placeholder="לדוגמה: שרה-בניינים או מאפייה-482" class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm font-bold">
+                <button id="btn-generate-room-code" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs whitespace-nowrap transition cursor-pointer">
+                  🎲 הצע קוד ייחודי
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">המערכת מונעת שמות כלליים כמו ״ו1״ או ״ו2״ כדי שלא יהיו התנגשויות בין מורים.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-800 mb-1">סיסמה אישית סודית לפתיחת הדו״ח:</label>
+              <input id="tc-room-password" type="password" required="" placeholder="בחרו סיסמה שרק אתם תדעו..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm font-bold">
+            </div>
+
+            <div id="tc-create-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base shadow-lg transition cursor-pointer">
+              ✨ צרו חדר פרטי ופתחו את דו״ח המורה
+            </button>
+          </form>
+
+          <!-- Form 2: Login to Existing Room -->
+          <form id="form-teacher-login-room" class="hidden space-y-4">
+            <!-- Quick Saved Rooms Pills -->
+            <div id="tl-saved-rooms-wrap" class="hidden">
+              <div class="text-xs font-extrabold text-slate-600 mb-1.5">חדרים שנוצרו במכשיר זה (בחירה מהירה):</div>
+              <div id="tl-saved-rooms-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-800 mb-1">קוד החדר שיצרתם:</label>
+              <input id="tl-room-code" type="text" required="" placeholder="הקלידו את קוד החדר..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm font-bold">
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-800 mb-1">הסיסמה האישית שלכם:</label>
+              <input id="tl-room-password" type="password" required="" placeholder="הקלידו את הסיסמה..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm font-bold">
+            </div>
+
+            <div id="tl-login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base shadow-lg transition cursor-pointer">
+              🔓 כניסה לדו״ח המורה
+            </button>
+          </form>
+        </div>
+
+        <!-- VIEW B: ACTIVE TEACHER DASHBOARD -->
+        <div id="teacher-dashboard-view" class="hidden space-y-5">
+          <!-- Top Room Bar -->
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-indigo-700">מורה: <span id="td-teacher-name" class="font-black">מורה</span></div>
+              <div class="text-base sm:text-lg font-black text-indigo-950 flex items-center gap-2 mt-0.5">
+                <span>🔑 קוד החדר לתלמידים:</span>
+                <span id="td-room-code-badge" class="px-3 py-0.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 select-all">---</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-td-new-room" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition cursor-pointer">
+                ➕ יצירת חדר / כיתה חדשה
+              </button>
+              <button id="btn-td-switch-room" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-300 text-indigo-900 font-extrabold text-xs transition cursor-pointer">
+                🔄 החלף חדר
+              </button>
+              <button id="btn-td-logout" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs transition cursor-pointer">
+                🔒 יציאה מדו״ח מורה
+              </button>
+            </div>
+          </div>
+
+          <!-- Share with Students Box (with optional Google Sites URL) -->
+          <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4">
+            <div class="text-xs sm:text-sm font-black text-amber-950 mb-2 flex items-center gap-1.5">
+              <span>📣</span>
+              <span>שיתוף המשחק עם התלמידים:</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="td-sites-url-input" type="url" placeholder="אופציונלי: הדביקו כאן את קישור האתר ב-Google Sites..." class="flex-1 px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-medium outline-none focus:border-amber-500">
+              <button id="btn-copy-student-invite" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs sm:text-sm shadow transition whitespace-nowrap cursor-pointer">
+                🔗 העתק קישור + הודעה לתלמידים
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Export Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+            <div class="flex items-center gap-2">
+              <label for="td-class-filter" class="text-xs sm:text-sm font-extrabold text-slate-700">סינון לפי כיתה:</label>
+              <select id="td-class-filter" class="px-3.5 py-2 rounded-xl border-2 border-indigo-200 bg-white text-sm font-extrabold text-indigo-950 outline-none focus:border-indigo-500 cursor-pointer">
+                <option value="ALL">כל הכיתות</option>
+                <option value="ו׳1">ו׳1</option>
+                <option value="ו׳2">ו׳2</option>
+                <option value="ו׳3">ו׳3</option>
+                <option value="ו׳4">ו׳4</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-td-refresh" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
+                🔄 רענן נתונים
+              </button>
+              <button id="btn-td-copy-report" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow-sm cursor-pointer">
+                📋 העתק דו״ח
+              </button>
+              <button id="btn-td-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm cursor-pointer">
+                📥 הורד אקסל (CSV)
+              </button>
+              <button id="btn-td-open-delete-modal" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm cursor-pointer">
+                🗑️ מחיקת דו״ח / איפוס כיתה
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-sm">
+              <div class="text-xs font-bold text-slate-500">תלמידים בדו״ח</div>
+              <div id="td-stat-count" class="text-2xl font-black text-indigo-950 mt-0.5">0</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-sm">
+              <div class="text-xs font-bold text-slate-500">ממוצע כיתתי</div>
+              <div class="text-2xl font-black text-emerald-700 mt-0.5"><span id="td-stat-avg">0</span> <span class="text-xs text-slate-400">/ 210</span></div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-sm">
+              <div class="text-xs font-bold text-slate-500">ציון שיא</div>
+              <div class="text-2xl font-black text-amber-600 mt-0.5"><span id="td-stat-max">0</span> <span class="text-xs text-slate-400">/ 210</span></div>
+            </div>
+          </div>
+
+          <!-- Detailed Scores Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl shadow-sm">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-indigo-950 text-white font-bold">
+                <tr>
+                  <th class="py-3 px-3">#</th>
+                  <th class="py-3 px-3">שם התלמיד/ה</th>
+                  <th class="py-3 px-3">כיתה</th>
+                  <th class="py-3 px-3">שלב 2 (90)</th>
+                  <th class="py-3 px-3">שלב 3 (120)</th>
+                  <th class="py-3 px-3">ציון סופי (210)</th>
+                  <th class="py-3 px-3 text-center">מחיקה</th>
+                </tr>
+              </thead>
+              <tbody id="td-results-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SELECTIVE CLASS DELETE CONFIRMATION ==================== -->
+  <div id="modal-delete-class" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-300 animate-pop">
+      <div class="text-center mb-4">
+        <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 text-3xl flex items-center justify-center mx-auto mb-2">🗑️</div>
+        <h3 class="text-xl font-black text-slate-900">מחיקת דו״ח / איפוס כיתה</h3>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          בחרו איזו כיתה למחוק מתוך החדר <strong id="del-modal-room-name" class="text-indigo-700">---</strong> (הכיתות האחרות יישמרו):
+        </p>
+      </div>
+
+      <div class="mb-5">
+        <label for="del-target-class-select" class="block text-xs font-extrabold text-slate-700 mb-1.5">בחרו כיתה למחיקה:</label>
+        <select id="del-target-class-select" class="w-full px-4 py-3 rounded-xl border-2 border-rose-200 bg-rose-50/40 font-extrabold text-sm text-slate-900 outline-none focus:border-rose-500">
+          <!-- Populated dynamically -->
+        </select>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="btn-confirm-delete-class" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow transition cursor-pointer">
+          מחק עכשיו
+        </button>
+        <button type="button" data-close-modal="modal-delete-class" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+          ביטול
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: GOOGLE SHEETS SYNC FOR GOOGLE SITES ==================== -->
+  <div id="modal-sheets-config" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 hidden">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-emerald-300 animate-pop">
+      <div class="p-4 sm:p-5 border-b border-emerald-200 flex items-center justify-between bg-emerald-50 rounded-t-3xl">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📊</span>
+          <h3 class="text-lg font-black text-emerald-950">חיבור שרת משותף ל-Google Sites (חד-פעמי)</h3>
+        </div>
+        <button type="button" data-close-modal="modal-sheets-config" class="w-9 h-9 rounded-xl bg-white hover:bg-emerald-100 text-slate-700 font-black text-lg flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700">
+        <p class="leading-relaxed">
+          כאשר מטמיעים את המשחק בתוך <strong>Google Sites</strong>, חיבור חד-פעמי לגיליון Google Sheets מאפשר לכל מחשבי התלמידים ולכל המורים להסתנכרן יחד בזמן אמת:
+        </p>
+
+        <ol class="list-decimal list-inside space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <li>פתחו גיליון <strong>Google Sheets</strong> חדש בחשבון הגוגל שלכם.</li>
+          <li>בתפריט העליון לחצו על <strong>הרחבות (Extensions) ◀ Apps Script</strong>, מחקו את הקוד הקיים והדביקו את הקוד המוכן:
+            <div class="mt-2 space-y-2">
+              <button id="btn-copy-apps-script" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow transition cursor-pointer">
+                1️⃣ העתק קוד Apps Script לגיליון
+              </button>
+              <textarea id="apps-script-code-box" readonly="" dir="ltr" rows="4" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-mono text-[11px] text-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none select-all"></textarea>
+            </div>
+          </li>
+          <li>לחצו למעלה על <strong>פריסה (Deploy) ◀ פריסה חדשה (New deployment)</strong>, בחרו סוג <strong>אפליקציית אינטרנט (Web app)</strong>, הגדירו גישה ל-<strong>כל אחד (Anyone)</strong>, לחצו על <strong>פריסה</strong> והעתיקו את הכתובת (`https://script.google.com/macros/s/.../exec`).</li>
+        </ol>
+
+        <div>
+          <label for="input-sheets-webapp-url" class="block font-extrabold text-slate-800 mb-1">הדביקו כאן את כתובת ה-Web App מ-Google Sheets:</label>
+          <div class="flex gap-2">
+            <input id="input-sheets-webapp-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 outline-none text-xs font-bold">
+            <button id="btn-save-sheets-url" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs cursor-pointer">
+              שמור חיבור
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <button id="btn-export-embedded-html" type="button" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow transition cursor-pointer">
+            2️⃣ העתיקי קוד משחק מוכן לגוגל סייטס (כולל החיבור ל-Sheets)
+          </button>
+          <div id="embedded-html-box-wrap" class="hidden">
+            <p class="text-[11px] font-bold text-indigo-900 mb-1">הקוד המלא מוכן להדבקה ב-Google Sites (אם לא הועתק אוטומטית, לחצו Ctrl+C):</p>
+            <textarea id="embedded-html-code-box" readonly="" dir="ltr" rows="3" class="w-full p-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 font-mono text-[11px] text-slate-700 outline-none select-all"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT & FIREBASE MODULE ==================== -->
+  <script type="module">
+
+    // Optional embedded Google Sheets URL when exported for Google Sites
+    const EMBEDDED_SHEETS_URL = "https://script.google.com/macros/s/AKfycbwO1cIFpcQJWbWoazWmuV152oKOTiwU9ZKLCLVi2vQgC-HxPSPdjz8Iuqa-izg946aIWw/exec";
+
+    // ==================== GAME PEDAGOGICAL DATA ====================
+    const BINYANIM_LIST = [
+      { id: "פָּעַל", label: "פָּעַל (קל)", hint: "צורת היסוד: כָּתַב, שָׁמַר", color: "amber" },
+      { id: "נִפְעַל", label: "נִפְעַל", hint: "תחילית נִ׳: נִכְתַּב, נִשְׁמַר", color: "sky" },
+      { id: "הִפְעִיל", label: "הִפְעִיל", hint: "תחילית הִ׳ + י׳: הִכְתִּיב, הִסְבִּיר", color: "emerald" },
+      { id: "הִתְפַּעֵל", label: "הִתְפַּעֵל", hint: "תחילית הִתְ׳: הִתְלַבֵּשׁ, הִתְקַדֵּם", color: "purple" },
+      { id: "פִּיעֵל", label: "פִּיעֵל", hint: "כתיב מלא (י׳): סִיפֵּר, לִימֵּד", color: "rose" }
+    ];
+
+    // Stage 1: Intro molds for root כ-ת-ב
+    const STAGE1_MOLDS = [
+      {
+        binyan: "פָּעַל (קל)",
+        patternHint: "תבנית הבסיס: _ָ _ַ _",
+        resultVerb: "כָּתַב",
+        sentence: "הסופר <strong>כָּתַב</strong> סיפור מרתק לילדים.",
+        emoji: "✍️"
+      },
+      {
+        binyan: "נִפְעַל",
+        patternHint: "מוסיפים תחילית נִ׳: נִ _ ְ _ַ _",
+        resultVerb: "נִכְתַּב",
+        sentence: "המכתב <strong>נִכְתַּב</strong> בדיו כחולה על נייר.",
+        emoji: "📜"
+      },
+      {
+        binyan: "הִפְעִיל",
+        patternHint: "מוסיפים הִ׳ ו-י׳: הִ _ ְ _ִ י _",
+        resultVerb: "הִכְתִּיב",
+        sentence: "המורה <strong>הִכְתִּיב</strong> את המילים החדשות לכיתה.",
+        emoji: "🗣️"
+      },
+      {
+        binyan: "הִתְפַּעֵל",
+        patternHint: "מוסיפים תחילית הִתְ׳: הִתְ _ַ _ֵּ _",
+        resultVerb: "הִתְכַּתֵּב",
+        sentence: "דני <strong>הִתְכַּתֵּב</strong> בהודעות עם חברו הטוב.",
+        emoji: "💬"
+      },
+      {
+        binyan: "פִּיעֵל",
+        patternHint: "תבנית פִּי-עֵ-ל (י׳ אחרי אות השורש הראשונה): _ִ י _ֵּ _",
+        resultVerb: "כִּיתֵּב",
+        sentence: "המנהל <strong>כִּיתֵּב</strong> את כל המורים בהודעה.",
+        emoji: "📧"
+      }
+    ];
+
+    // Stage 2: 6 Past Tense Verbs (90 points total: 15 pts each, -3 per mistake)
+    const STAGE2_WORDS = [
+      {
+        verb: "הִתְלַבֵּשׁ",
+        sentence: "אתמול הוא <strong>הִתְלַבֵּשׁ</strong> במהירות לקראת הטיול.",
+        letters: ["הִ", "תְ", "לַ", "בֵּ", "שׁ"],
+        affixIndices: [0, 1],
+        rootDisplay: "ל - ב - ש",
+        binyan: "הִתְפַּעֵל"
+      },
+      {
+        verb: "נִשְׁמַר",
+        sentence: "אתמול הציור היקר <strong>נִשְׁמַר</strong> בכספת המוזיאון.",
+        letters: ["נִ", "שְׁ", "מַ", "ר"],
+        affixIndices: [0],
+        rootDisplay: "ש - מ - ר",
+        binyan: "נִפְעַל"
+      },
+      {
+        verb: "סִידֵּר",
+        sentence: "אתמול הוא <strong>סִידֵּר</strong> את כל הספרים על המדף.",
+        letters: ["סִ", "י", "דֵּ", "ר"],
+        affixIndices: [1],
+        rootDisplay: "ס - ד - ר",
+        binyan: "פִּיעֵל"
+      },
+      {
+        verb: "הִדְלִיק",
+        sentence: "אתמול אבא <strong>הִדְלִיק</strong> את הנרות בסלון.",
+        letters: ["הִ", "דְ", "לִ", "י", "ק"],
+        affixIndices: [0, 3],
+        rootDisplay: "ד - ל - ק",
+        binyan: "הִפְעִיל"
+      },
+      {
+        verb: "לָמַד",
+        sentence: "אתמול יונתן <strong>לָמַד</strong> למבחן בלשון.",
+        letters: ["לָ", "מַ", "ד"],
+        affixIndices: [],
+        rootDisplay: "ל - מ - ד",
+        binyan: "פָּעַל"
+      },
+      {
+        verb: "נִפְתַּח",
+        sentence: "אתמול השער <strong>נִפְתַּח</strong> בדיוק בשעה שמונה.",
+        letters: ["נִ", "פְ", "תַּ", "ח"],
+        affixIndices: [0],
+        rootDisplay: "פ - ת - ח",
+        binyan: "נִפְעַל"
+      }
+    ];
+
+    // Stage 3: 6 Inflected Verbs -> Past Tense -> Peel -> Binyan (120 points total: 20 pts each, -4 per mistake)
+    const STAGE3_WORDS = [
+      {
+        givenVerb: "יִתְקַדְּמוּ",
+        sentence: "התלמידים <strong>יִתְקַדְּמוּ</strong> יפה בחומר הלימוד.",
+        pastOptions: ["קִידֵּם", "הִתְקַדֵּם", "הִקְדִּים"],
+        correctPast: "הִתְקַדֵּם",
+        letters: ["הִ", "תְ", "קַ", "דֵּ", "ם"],
+        affixIndices: [0, 1],
+        rootDisplay: "ק - ד - מ",
+        binyan: "הִתְפַּעֵל"
+      },
+      {
+        givenVerb: "תְּבַשֵּׁל",
+        sentence: "אמא <strong>תְּבַשֵּׁל</strong> מרק ירקות חם לארוחת הערב.",
+        pastOptions: ["הִתְבַּשֵּׁל", "בִּישֵּׁל", "נִבְשַׁל"],
+        correctPast: "בִּישֵּׁל",
+        letters: ["בִּ", "י", "שֵּׁ", "ל"],
+        affixIndices: [1],
+        rootDisplay: "ב - ש - ל",
+        binyan: "פִּיעֵל"
+      },
+      {
+        givenVerb: "מַזְמִינִים",
+        sentence: "אנחנו <strong>מַזְמִינִים</strong> את כל המשפחה לחגיגה.",
+        pastOptions: ["הִזְמִין", "זִימֵּן", "נִזְמַן"],
+        correctPast: "הִזְמִין",
+        letters: ["הִ", "זְ", "מִ", "י", "ן"],
+        affixIndices: [0, 3],
+        rootDisplay: "ז - מ - נ",
+        binyan: "הִפְעִיל"
+      },
+      {
+        givenVerb: "יִסָּגֵר",
+        sentence: "השער הראשי <strong>יִסָּגֵר</strong> בעוד עשר דקות.",
+        pastOptions: ["סָגַר", "נִסְגַּר", "הִסְתַּגֵּר"],
+        correctPast: "נִסְגַּר",
+        letters: ["נִ", "סְ", "גַּ", "ר"],
+        affixIndices: [0],
+        rootDisplay: "ס - ג - ר",
+        binyan: "נִפְעַל"
+      },
+      {
+        givenVerb: "קוֹפְצוֹת",
+        sentence: "הבנות <strong>קוֹפְצוֹת</strong> בחבל בהפסקה הגדולה.",
+        pastOptions: ["הִקְפִּיץ", "קָפַץ", "קִיפֵּץ"],
+        correctPast: "קָפַץ",
+        letters: ["קָ", "פַ", "ץ"],
+        affixIndices: [],
+        rootDisplay: "ק - פ - צ",
+        binyan: "פָּעַל"
+      },
+      {
+        givenVerb: "לִימְּדוּ",
+        sentence: "המורים <strong>לִימְּדוּ</strong> אותנו לזהות שורשים.",
+        pastOptions: ["לָמַד", "לִימֵּד", "הִתְלַמֵּד"],
+        correctPast: "לִימֵּד",
+        letters: ["לִ", "י", "מֵּ", "ד"],
+        affixIndices: [1],
+        rootDisplay: "ל - מ - ד",
+        binyan: "פִּיעֵל"
+      }
+    ];
+
+    // ==================== GOOGLE APPS SCRIPT TEMPLATE ====================
+    const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var action = (e && e.parameter && e.parameter.action) || "getScores";
+  if (action === "getRooms") {
+    var rSheet = ss.getSheetByName("Rooms") || ss.insertSheet("Rooms");
+    var rData = rSheet.getDataRange().getValues();
+    var rooms = [];
+    for (var i = 1; i < rData.length; i++) {
+      if (rData[i][0]) {
+        rooms.push({ roomCode: String(rData[i][0]), teacherName: String(rData[i][1]), password: String(rData[i][2]) });
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, rooms: rooms })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var sheet = ss.getSheetByName("Scores") || ss.insertSheet("Scores");
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["ID", "RoomCode", "StudentName", "ClassName", "Stage2", "Stage3", "Total", "Timestamp"]);
+  }
+  var data = sheet.getDataRange().getValues();
+  var targetRoom = (e && e.parameter && e.parameter.roomCode) || "";
+  var results = [];
+  for (var j = 1; j < data.length; j++) {
+    if (!targetRoom || String(data[j][1]) === String(targetRoom)) {
+      results.push({
+        id: String(data[j][0]),
+        roomCode: String(data[j][1]),
+        studentName: String(data[j][2]),
+        className: String(data[j][3]),
+        stage2Score: Number(data[j][4]) || 0,
+        stage3Score: Number(data[j][5]) || 0,
+        totalScore: Number(data[j][6]) || 0,
+        timestamp: String(data[j][7] || "")
+      });
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, results: results })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var payload = JSON.parse(e.postData.contents);
+  if (payload.action === "saveRoom") {
+    var rSheet = ss.getSheetByName("Rooms") || ss.insertSheet("Rooms");
+    if (rSheet.getLastRow() === 0) {
+      rSheet.appendRow(["RoomCode", "TeacherName", "Password", "CreatedAt"]);
+    }
+    var rData = rSheet.getDataRange().getValues();
+    for (var i = 1; i < rData.length; i++) {
+      if (String(rData[i][0]) === String(payload.room.roomCode)) {
+        rSheet.getRange(i + 1, 2, 1, 2).setValues([[payload.room.teacherName, payload.room.password]]);
+        return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+    rSheet.appendRow([payload.room.roomCode, payload.room.teacherName, payload.room.password, new Date().toISOString()]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var sheet = ss.getSheetByName("Scores") || ss.insertSheet("Scores");
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["ID", "RoomCode", "StudentName", "ClassName", "Stage2", "Stage3", "Total", "Timestamp"]);
+  }
+  if (payload.action === "saveScore") {
+    var s = payload.score;
+    var rows = sheet.getDataRange().getValues();
+    for (var k = 1; k < rows.length; k++) {
+      if (String(rows[k][0]) === String(s.id)) {
+        sheet.getRange(k + 1, 2, 1, 7).setValues([[s.roomCode, s.studentName, s.className, s.stage2Score, s.stage3Score, s.totalScore, s.timestamp]]);
+        return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+    sheet.appendRow([s.id, s.roomCode, s.studentName, s.className, s.stage2Score, s.stage3Score, s.totalScore, s.timestamp]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (payload.action === "deleteScore") {
+    var dRows = sheet.getDataRange().getValues();
+    for (var m = dRows.length - 1; m >= 1; m--) {
+      if (String(dRows[m][0]) === String(payload.id)) {
+        sheet.deleteRow(m + 1);
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (payload.action === "deleteClass") {
+    var cRows = sheet.getDataRange().getValues();
+    for (var n = cRows.length - 1; n >= 1; n--) {
+      var matchRoom = String(cRows[n][1]) === String(payload.roomCode);
+      var matchClass = payload.className === "ALL" || String(cRows[n][3]) === String(payload.className);
+      if (matchRoom && matchClass) {
+        sheet.deleteRow(n + 1);
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: false })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // ==================== SAFE STORAGE HELPERS ====================
+    const memoryFallback = {};
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return memoryFallback[key] || null;
+      }
+    }
+    function safeStorageSet(key, val) {
+      memoryFallback[key] = val;
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {
+        // Ignore sandboxed storage error
+      }
+    }
+
+    // Normalize Hebrew room codes & class names (unify geresh, strip RTL/LTR marks, trim)
+    function normalizeCode(raw) {
+      if (!raw) return "";
+      return String(raw)
+        .replace(/[\u200E\u200F\u202A-\u202E]/g, "")
+        .replace(/['׳"]/g, "׳")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function toDocId(str) {
+      return normalizeCode(str).replace(/[\/\\.#$\[\]]/g, "_");
+    }
+
+    // ==================== SOUND EFFECTS (WEB AUDIO API) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "pop") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else if (type === "success") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === "error") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "fanfare") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.32);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.62);
+        }
+      } catch (e) {
+        // Audio optional
+      }
+    }
+
+    // ==================== TOAST HELPER ====================
+    function showToast(message, variant = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const colors = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        error: "bg-rose-600 text-white border-rose-400",
+        info: "bg-slate-800 text-white border-slate-600",
+        amber: "bg-amber-600 text-white border-amber-400"
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl font-bold text-xs sm:text-sm text-center animate-pop pointer-events-auto ${colors[variant] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // ==================== CLIPBOARD HELPER ====================
+    function copyTextSafely(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      } catch (e) {}
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(ta);
+      return copied;
+    }
+
+    // ==================== CLOUD & PERSISTENCE LAYER ====================
+    const LOCAL_ROOMS_KEY = "verb_bakery_rooms_v3";
+    const LOCAL_SCORES_KEY = "verb_bakery_scores_v3";
+    const SHEETS_URL_KEY = "verb_bakery_sheets_url_v3";
+    const SITES_URL_KEY = "verb_bakery_sites_url_v3";
+
+    let db = null;
+    let auth = null;
+    let appId = "verb-bakery-default";
+    let firebaseReady = false;
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          const app = initializeApp(cfg);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          if (typeof __app_id !== "undefined" && __app_id) {
+            appId = __app_id;
+          }
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
+          } else {
+            await signInAnonymously(auth);
+          }
+          firebaseReady = true;
+        }
+      } catch (err) {
+        firebaseReady = false;
+      }
+    }
+
+    function getSheetsUrl() {
+      const saved = safeStorageGet(SHEETS_URL_KEY) || "";
+      return saved.trim() || EMBEDDED_SHEETS_URL.trim();
+    }
+
+    function getLocalRooms() {
+      try {
+        return JSON.parse(safeStorageGet(LOCAL_ROOMS_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLocalRoom(roomObj) {
+      const all = getLocalRooms();
+      all[normalizeCode(roomObj.roomCode)] = roomObj;
+      safeStorageSet(LOCAL_ROOMS_KEY, JSON.stringify(all));
+    }
+
+    function getLocalScores() {
+      try {
+        return JSON.parse(safeStorageGet(LOCAL_SCORES_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalScore(scoreObj) {
+      const list = getLocalScores();
+      const idx = list.findIndex((item) => item.id === scoreObj.id);
+      if (idx >= 0) {
+        list[idx] = scoreObj;
+      } else {
+        list.push(scoreObj);
+      }
+      safeStorageSet(LOCAL_SCORES_KEY, JSON.stringify(list));
+    }
+
+    const CloudStore = {
+      async saveRoom(roomObj) {
+        const cleanRoom = {
+          roomCode: normalizeCode(roomObj.roomCode),
+          teacherName: roomObj.teacherName.trim(),
+          password: roomObj.password.trim(),
+          createdAt: roomObj.createdAt || new Date().toISOString()
+        };
+        saveLocalRoom(cleanRoom);
+
+        if (firebaseReady && db) {
+          try {
+            if (auth && !auth.currentUser) {
+              await signInAnonymously(auth);
+            }
+            const ref = doc(db, "artifacts", appId, "public", "data", "rooms", toDocId(cleanRoom.roomCode));
+            await setDoc(ref, cleanRoom);
+          } catch (e) {
+            // Fallback already saved locally
+          }
+        }
+
+        const sheetsUrl = getSheetsUrl();
+        if (sheetsUrl) {
+          try {
+            await fetch(sheetsUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ action: "saveRoom", room: cleanRoom })
+            });
+          } catch (e) {
+            // Ignore network error
+          }
+        }
+        return cleanRoom;
+      },
+
+      async fetchRoomByCode(rawCode) {
+        const code = normalizeCode(rawCode);
+        if (!code) return null;
+
+        // 1. Check local storage
+        const localRooms = getLocalRooms();
+        if (localRooms[code]) {
+          return localRooms[code];
+        }
+
+        // 2. Check Firestore
+        if (firebaseReady && db) {
+          try {
+            if (auth && !auth.currentUser) {
+              await signInAnonymously(auth);
+            }
+            const ref = doc(db, "artifacts", appId, "public", "data", "rooms", toDocId(code));
+            const snap = await getDoc(ref);
+            if (snap.exists()) {
+              const data = snap.data();
+              saveLocalRoom(data);
+              return data;
+            }
+            // Scan all rooms in case punctuation normalized slightly differently
+            const colRef = collection(db, "artifacts", appId, "public", "data", "rooms");
+            const allSnaps = await getDocs(colRef);
+            let found = null;
+            allSnaps.forEach((d) => {
+              const r = d.data();
+              if (normalizeCode(r.roomCode) === code) {
+                found = r;
+              }
+            });
+            if (found) {
+              saveLocalRoom(found);
+              return found;
+            }
+          } catch (e) {
+            // Continue to Sheets check
+          }
+        }
+
+        // 3. Check Google Sheets Web App
+        const sheetsUrl = getSheetsUrl();
+        if (sheetsUrl) {
+          try {
+            const res = await fetch(`${sheetsUrl}?action=getRooms`);
+            const json = await res.json();
+            if (json && json.ok && Array.isArray(json.rooms)) {
+              const match = json.rooms.find((r) => normalizeCode(r.roomCode) === code);
+              if (match) {
+                saveLocalRoom(match);
+                return match;
+              }
+            }
+          } catch (e) {
+            // Ignore fetch failure
+          }
+        }
+
+        return null;
+      },
+
+      async saveScore(scoreObj) {
+        const cleanScore = {
+          id: scoreObj.id,
+          roomCode: normalizeCode(scoreObj.roomCode),
+          studentName: scoreObj.studentName.trim(),
+          className: normalizeCode(scoreObj.className),
+          stage2Score: Number(scoreObj.stage2Score) || 0,
+          stage3Score: Number(scoreObj.stage3Score) || 0,
+          totalScore: Number(scoreObj.totalScore) || 0,
+          timestamp: scoreObj.timestamp || new Date().toISOString()
+        };
+        saveLocalScore(cleanScore);
+
+        if (firebaseReady && db) {
+          try {
+            if (auth && !auth.currentUser) {
+              await signInAnonymously(auth);
+            }
+            const ref = doc(db, "artifacts", appId, "public", "data", "scores", toDocId(cleanScore.id));
+            await setDoc(ref, cleanScore);
+          } catch (e) {
+            // Local backup saved
+          }
+        }
+
+        const sheetsUrl = getSheetsUrl();
+        if (sheetsUrl) {
+          try {
+            await fetch(sheetsUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ action: "saveScore", score: cleanScore })
+            });
+          } catch (e) {
+            // Ignore
+          }
+        }
+      },
+
+      async fetchScoresForRoom(rawCode) {
+        const code = normalizeCode(rawCode);
+        const mergedMap = new Map();
+
+        // 1. Local scores
+        getLocalScores().forEach((s) => {
+          if (normalizeCode(s.roomCode) === code) {
+            mergedMap.set(s.id, s);
+          }
+        });
+
+        // 2. Firestore scores
+        if (firebaseReady && db) {
+          try {
+            if (auth && !auth.currentUser) {
+              await signInAnonymously(auth);
+            }
+            const colRef = collection(db, "artifacts", appId, "public", "data", "scores");
+            const snaps = await getDocs(colRef);
+            snaps.forEach((d) => {
+              const s = d.data();
+              if (normalizeCode(s.roomCode) === code) {
+                mergedMap.set(s.id, s);
+                saveLocalScore(s);
+              }
+            });
+          } catch (e) {
+            // Keep local scores
+          }
+        }
+
+        // 3. Google Sheets scores
+        const sheetsUrl = getSheetsUrl();
+        if (sheetsUrl) {
+          try {
+            const res = await fetch(`${sheetsUrl}?action=getScores&roomCode=${encodeURIComponent(code)}`);
+            const json = await res.json();
+            if (json && json.ok && Array.isArray(json.results)) {
+              json.results.forEach((s) => {
+                if (normalizeCode(s.roomCode) === code) {
+                  mergedMap.set(s.id, s);
+                  saveLocalScore(s);
+                }
+              });
+            }
+          } catch (e) {
+            // Ignore
+          }
+        }
+
+        return Array.from(mergedMap.values()).sort((a, b) => b.totalScore - a.totalScore);
+      },
+
+      async deleteSingleScore(scoreId) {
+        const remaining = getLocalScores().filter((s) => s.id !== scoreId);
+        safeStorageSet(LOCAL_SCORES_KEY, JSON.stringify(remaining));
+
+        if (firebaseReady && db) {
+          try {
+            const ref = doc(db, "artifacts", appId, "public", "data", "scores", toDocId(scoreId));
+            await deleteDoc(ref);
+          } catch (e) {
+            // Ignore
+          }
+        }
+
+        const sheetsUrl = getSheetsUrl();
+        if (sheetsUrl) {
+          try {
+            await fetch(sheetsUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ action: "deleteScore", id: scoreId })
+            });
+          } catch (e) {
+            // Ignore
+          }
+        }
+      },
+
+      async deleteClassScores(rawRoomCode, targetClass) {
+        const code = normalizeCode(rawRoomCode);
+        const normTarget = targetClass === "ALL" ? "ALL" : normalizeCode(targetClass);
+        const allLocal = getLocalScores();
+        const toDeleteIds = [];
+
+        const kept = allLocal.filter((s) => {
+          const sameRoom = normalizeCode(s.roomCode) === code;
+          const sameClass = normTarget === "ALL" || normalizeCode(s.className) === normTarget;
+          if (sameRoom && sameClass) {
+            toDeleteIds.push(s.id);
+            return false;
+          }
+          return true;
+        });
+        safeStorageSet(LOCAL_SCORES_KEY, JSON.stringify(kept));
+
+        if (firebaseReady && db) {
+          try {
+            const colRef = collection(db, "artifacts", appId, "public", "data", "scores");
+            const snaps = await getDocs(colRef);
+            const promises = [];
+            snaps.forEach((d) => {
+              const s = d.data();
+              const sameRoom = normalizeCode(s.roomCode) === code;
+              const sameClass = normTarget === "ALL" || normalizeCode(s.className) === normTarget;
+              if (sameRoom && sameClass) {
+                promises.push(deleteDoc(d.ref));
+              }
+            });
+            await Promise.all(promises);
+          } catch (e) {
+            // Ignore
+          }
+        }
+
+        const sheetsUrl = getSheetsUrl();
+        if (sheetsUrl) {
+          try {
+            await fetch(sheetsUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ action: "deleteClass", roomCode: code, className: normTarget })
+            });
+          } catch (e) {
+            // Ignore
+          }
+        }
+      }
+    };
+
+    // ==================== APPLICATION STATE ====================
+    const gameState = {
+      roomCode: "",
+      studentName: "",
+      studentClass: "",
+      studentRecordId: "",
+      stage1Baked: new Set(),
+      s2Index: 0,
+      s2WordPts: 15,
+      s2Score: 0,
+      s2PeeledSet: new Set(),
+      s2PeelDone: false,
+      s3Index: 0,
+      s3WordPts: 20,
+      s3Score: 0,
+      s3PastDone: false,
+      s3PeeledSet: new Set(),
+      s3PeelDone: false
+    };
+
+    const teacherState = {
+      activeRoom: null,
+      roomScores: []
+    };
+
+    // ==================== SCREEN & UI NAVIGATION ====================
+    function showScreen(screenId) {
+      const screens = ["screen-login", "screen-stage-1", "screen-stage-2", "screen-stage-3", "screen-summary"];
+      screens.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle("hidden", id !== screenId);
+        }
+      });
+
+      const stepper = document.getElementById("stage-stepper");
+      const showStepper = ["screen-stage-1", "screen-stage-2", "screen-stage-3"].includes(screenId);
+      if (stepper) {
+        stepper.classList.toggle("hidden", !showStepper);
+      }
+
+      if (showStepper) {
+        const activeNum = screenId === "screen-stage-1" ? 1 : screenId === "screen-stage-2" ? 2 : 3;
+        [1, 2, 3].forEach((num) => {
+          const badge = document.getElementById(`step-badge-${num}`);
+          if (!badge) return;
+          if (num === activeNum) {
+            badge.className = "flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-white shadow";
+          } else if (num < activeNum) {
+            badge.className = "flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800";
+          } else {
+            badge.className = "flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-500";
+          }
+        });
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHeaderScore() {
+      const total = gameState.s2Score + gameState.s3Score;
+      const scoreEl = document.getElementById("hdr-score");
+      if (scoreEl) scoreEl.textContent = String(total);
+    }
+
+    // ==================== STAGE 1 LOGIC ====================
+    function renderStage1() {
+      const grid = document.getElementById("stage1-molds-grid");
+      const progressEl = document.getElementById("stage1-progress-count");
+      const nextBtn = document.getElementById("btn-stage1-next");
+      if (!grid) return;
+
+      grid.innerHTML = "";
+      STAGE1_MOLDS.forEach((mold, index) => {
+        const isBaked = gameState.stage1Baked.has(index);
+        const card = document.createElement("div");
+        if (isBaked) {
+          card.className = "rounded-2xl p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-400 shadow-md animate-pop flex flex-col justify-between";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white font-black text-xs">${mold.binyan}</span>
+                <span class="text-xl">${mold.emoji}</span>
+              </div>
+              <div class="text-2xl font-black text-emerald-950 my-2 text-center bg-white py-2 rounded-xl border border-emerald-200">${mold.resultVerb}</div>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed bg-white/80 p-2 rounded-xl border border-emerald-100">${mold.sentence}</p>
+          `;
+        } else {
+          card.className = "rounded-2xl p-4 bg-white hover:bg-amber-50 border-2 border-dashed border-amber-300 hover:border-amber-500 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col items-center justify-center text-center min-h-[155px]";
+          card.innerHTML = `
+            <div class="text-3xl mb-1.5">${mold.emoji}</div>
+            <div class="font-black text-amber-950 text-base mb-1">${mold.binyan}</div>
+            <div class="text-xs font-bold text-amber-700 bg-amber-100/70 px-2.5 py-1 rounded-lg mb-2">${mold.patternHint}</div>
+            <span class="text-xs font-extrabold text-orange-600 underline">לחצו לצקת את השורש 🥣</span>
+          `;
+          card.addEventListener("click", () => pourIntoMold(index));
+        }
+        grid.appendChild(card);
+      });
+
+      const count = gameState.stage1Baked.size;
+      if (progressEl) progressEl.textContent = String(count);
+
+      if (nextBtn) {
+        if (count >= STAGE1_MOLDS.length) {
+          nextBtn.disabled = false;
+          nextBtn.className = "px-6 py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-base shadow-lg transition flex items-center gap-2 cursor-pointer animate-pop";
+        } else {
+          nextBtn.disabled = true;
+          nextBtn.className = "px-6 py-3.5 rounded-2xl bg-slate-300 text-slate-500 font-black text-base transition flex items-center gap-2 cursor-not-allowed";
+        }
+      }
+    }
+
+    function pourIntoMold(index) {
+      if (gameState.stage1Baked.has(index)) return;
+      gameState.stage1Baked.add(index);
+      playTone("pop");
+      renderStage1();
+      if (gameState.stage1Baked.size === STAGE1_MOLDS.length) {
+        playTone("success");
+        showToast("כל 5 התבניות מוכנות! עכשיו עוברים לשלב 2 וצוברים נקודות!", "success");
+      }
+    }
+
+    // ==================== SHARED LETTER PEELING RENDERER ====================
+    function renderPeelTiles(containerId, wordObj, peeledSet, isCompleted, onTileClick) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = "";
+
+      wordObj.letters.forEach((letter, idx) => {
+        const isAffix = wordObj.affixIndices.includes(idx);
+        const isPeeled = peeledSet.has(idx);
+
+        const tile = document.createElement("button");
+        tile.type = "button";
+
+        if (isPeeled) {
+          // Peeled affix tile stays visible as crossed-out / removed
+          tile.disabled = true;
+          tile.className = "letter-tile w-16 h-20 sm:w-20 sm:h-24 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center opacity-60 cursor-default";
+          tile.innerHTML = `
+            <span class="text-2xl sm:text-3xl font-black text-slate-400 line-through">${letter}</span>
+            <span class="text-[10px] font-extrabold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded mt-1">הוסר</span>
+          `;
+        } else if (isCompleted && !isAffix) {
+          // Remaining root letter highlighted in green once peeling is done
+          tile.disabled = true;
+          tile.className = "letter-tile w-16 h-20 sm:w-20 sm:h-24 rounded-2xl bg-emerald-100 border-2 border-emerald-500 shadow-md flex flex-col items-center justify-center cursor-default animate-pop";
+          tile.innerHTML = `
+            <span class="text-2xl sm:text-3xl font-black text-emerald-900">${letter}</span>
+            <span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-200/80 px-1.5 py-0.5 rounded mt-1">שורש</span>
+          `;
+        } else {
+          // Active interactive tile
+          tile.className = "letter-tile w-16 h-20 sm:w-20 sm:h-24 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-300 hover:border-amber-500 shadow-md flex flex-col items-center justify-center cursor-pointer";
+          tile.innerHTML = `
+            <span class="text-2xl sm:text-3xl font-black text-slate-900">${letter}</span>
+            <span class="text-[10px] font-bold text-slate-400 mt-1">לחצו לקילוף</span>
+          `;
+          tile.addEventListener("click", () => onTileClick(idx, tile));
+        }
+
+        container.appendChild(tile);
+      });
+    }
+
+    // ==================== STAGE 2 LOGIC ====================
+    function startStage2Word() {
+      const wordObj = STAGE2_WORDS[gameState.s2Index];
+      gameState.s2WordPts = 15;
+      gameState.s2PeeledSet = new Set();
+      gameState.s2PeelDone = false;
+
+      document.getElementById("s2-word-num").textContent = String(gameState.s2Index + 1);
+      document.getElementById("s2-word-total").textContent = String(STAGE2_WORDS.length);
+      document.getElementById("s2-current-word-pts").textContent = "15";
+      document.getElementById("s2-verb-word").textContent = wordObj.verb;
+      document.getElementById("s2-verb-sentence").innerHTML = `״${wordObj.sentence}״`;
+      document.getElementById("s2-verb-repeat").textContent = wordObj.verb;
+      document.getElementById("s2-revealed-root").textContent = wordObj.rootDisplay;
+
+      // Reset banner & sub-steps
+      const banner = document.getElementById("s2-peel-banner");
+      banner.className = "bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-4 transition-colors";
+      document.getElementById("s2-peel-title").innerHTML = `<span>🔪</span><span>משימה א׳: קלפו את אותיות התבנית (המוספיות) כדי לחשוף את השורש!</span>`;
+      document.getElementById("s2-peel-desc").textContent = "לחצו על אותיות התחילית/התבנית שאינן שייכות לשורש (השאירו רק את 3 אותיות השורש). אם אין אותיות לקלף — לחצו על הכפתור הכחול.";
+
+      document.getElementById("s2-no-affix-wrap").classList.remove("hidden");
+      document.getElementById("s2-step-binyan").classList.add("hidden");
+      document.getElementById("s2-feedback").classList.add("hidden");
+      document.getElementById("s2-next-wrap").classList.add("hidden");
+
+      renderStage2Tiles();
+    }
+
+    function renderStage2Tiles() {
+      const wordObj = STAGE2_WORDS[gameState.s2Index];
+      renderPeelTiles("s2-letters-container", wordObj, gameState.s2PeeledSet, gameState.s2PeelDone, (idx, tileEl) => {
+        if (gameState.s2PeelDone) return;
+        const isAffix = wordObj.affixIndices.includes(idx);
+        if (isAffix) {
+          gameState.s2PeeledSet.add(idx);
+          playTone("pop");
+          if (gameState.s2PeeledSet.size === wordObj.affixIndices.length) {
+            completeStage2Peel();
+          } else {
+            renderStage2Tiles();
+          }
+        } else {
+          playTone("error");
+          tileEl.classList.add("animate-shake", "border-rose-500", "bg-rose-50");
+          setTimeout(() => tileEl.classList.remove("animate-shake", "border-rose-500", "bg-rose-50"), 450);
+          gameState.s2WordPts = Math.max(3, gameState.s2WordPts - 3);
+          document.getElementById("s2-current-word-pts").textContent = String(gameState.s2WordPts);
+          showToast("זוהי אות שורש! לא מקלפים אותה (-3 נק׳)", "error");
+        }
+      });
+    }
+
+    function completeStage2Peel() {
+      gameState.s2PeelDone = true;
+      playTone("success");
+
+      // Keep letter tiles visible showing removed affixes & highlighted root letters!
+      renderStage2Tiles();
+
+      const banner = document.getElementById("s2-peel-banner");
+      banner.className = "bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 mb-4 transition-colors";
+      document.getElementById("s2-peel-title").innerHTML = `<span>✅</span><span>כל הכבוד! קילפתם את המוספיות ונשארו 3 אותיות השורש:</span>`;
+      document.getElementById("s2-peel-desc").textContent = "הסתכלו על האותיות שהוסרו ועל השורש שנותר, ובחרו למטה לאיזה בניין שייך הפועל.";
+
+      document.getElementById("s2-no-affix-wrap").classList.add("hidden");
+      document.getElementById("s2-step-binyan").classList.remove("hidden");
+      renderStage2BinyanButtons();
+    }
+
+    function renderStage2BinyanButtons() {
+      const wordObj = STAGE2_WORDS[gameState.s2Index];
+      const container = document.getElementById("s2-binyan-options");
+      container.innerHTML = "";
+
+      BINYANIM_LIST.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "p-3 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 text-center transition shadow-sm cursor-pointer flex flex-col items-center justify-center";
+        btn.innerHTML = `
+          <span class="font-black text-base text-slate-900">${b.label}</span>
+          <span class="text-[11px] text-slate-500 mt-0.5">${b.hint}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (b.id === wordObj.binyan) {
+            playTone("success");
+            gameState.s2Score += gameState.s2WordPts;
+            updateHeaderScore();
+
+            // Disable buttons & highlight correct
+            Array.from(container.children).forEach((child) => {
+              child.disabled = true;
+              child.classList.add("opacity-60", "cursor-default");
+            });
+            btn.classList.remove("opacity-60", "bg-white", "border-amber-200");
+            btn.classList.add("bg-emerald-500", "text-white", "border-emerald-600", "shadow-md");
+            btn.querySelectorAll("span").forEach((s) => s.classList.add("text-white"));
+
+            const fb = document.getElementById("s2-feedback");
+            fb.className = "mt-4 p-4 rounded-2xl text-sm sm:text-base font-bold text-center bg-emerald-100 border border-emerald-300 text-emerald-900 animate-pop";
+            fb.textContent = `מצוין! הפועל ״${wordObj.verb}״ שייך לבניין ${b.label} (+${gameState.s2WordPts} נקודות).`;
+            fb.classList.remove("hidden");
+
+            const nextWrap = document.getElementById("s2-next-wrap");
+            const nextBtn = document.getElementById("btn-s2-next");
+            nextBtn.textContent = gameState.s2Index < STAGE2_WORDS.length - 1 ? "לפועל הבא ⬅️" : "עוברים לשלב 3 (האתגר המלא!) 🚀";
+            nextWrap.classList.remove("hidden");
+          } else {
+            playTone("error");
+            btn.classList.add("animate-shake", "border-rose-500", "bg-rose-50");
+            setTimeout(() => btn.classList.remove("animate-shake", "border-rose-500", "bg-rose-50"), 450);
+            gameState.s2WordPts = Math.max(3, gameState.s2WordPts - 3);
+            document.getElementById("s2-current-word-pts").textContent = String(gameState.s2WordPts);
+            showToast(`לא בדיוק... בדקו את התחיליות של "${wordObj.verb}" (-3 נק׳)`, "error");
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // ==================== STAGE 3 LOGIC ====================
+    function startStage3Word() {
+      const wordObj = STAGE3_WORDS[gameState.s3Index];
+      gameState.s3WordPts = 20;
+      gameState.s3PastDone = false;
+      gameState.s3PeeledSet = new Set();
+      gameState.s3PeelDone = false;
+
+      document.getElementById("s3-word-num").textContent = String(gameState.s3Index + 1);
+      document.getElementById("s3-word-total").textContent = String(STAGE3_WORDS.length);
+      document.getElementById("s3-current-word-pts").textContent = "20";
+      document.getElementById("s3-given-word").textContent = wordObj.givenVerb;
+      document.getElementById("s3-given-sentence").innerHTML = `״${wordObj.sentence}״`;
+      document.getElementById("s3-past-confirmed").textContent = wordObj.correctPast;
+      document.getElementById("s3-revealed-root").textContent = wordObj.rootDisplay;
+
+      const banner = document.getElementById("s3-peel-banner");
+      banner.className = "bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-4 text-center transition-colors";
+      document.getElementById("s3-peel-title").innerHTML = `🔪 שלב ב׳: קלפו את אותיות התבנית כדי לחשוף את השורש!`;
+
+      document.getElementById("s3-step-past").classList.remove("hidden");
+      document.getElementById("s3-step-peel").classList.add("hidden");
+      document.getElementById("s3-no-affix-wrap").classList.remove("hidden");
+      document.getElementById("s3-step-binyan").classList.add("hidden");
+      document.getElementById("s3-feedback").classList.add("hidden");
+      document.getElementById("s3-next-wrap").classList.add("hidden");
+
+      renderStage3PastOptions();
+    }
+
+    function renderStage3PastOptions() {
+      const wordObj = STAGE3_WORDS[gameState.s3Index];
+      const container = document.getElementById("s3-past-options");
+      container.innerHTML = "";
+
+      wordObj.pastOptions.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "py-3.5 px-4 rounded-2xl bg-white hover:bg-rose-50 border-2 border-rose-200 hover:border-rose-500 font-black text-lg text-slate-900 shadow-sm transition cursor-pointer";
+        btn.textContent = `אתמול הוא ${opt}`;
+        btn.addEventListener("click", () => {
+          if (gameState.s3PastDone) return;
+          if (opt === wordObj.correctPast) {
+            gameState.s3PastDone = true;
+            playTone("success");
+            Array.from(container.children).forEach((c) => {
+              c.disabled = true;
+              c.classList.add("opacity-55", "cursor-default");
+            });
+            btn.classList.remove("opacity-55", "bg-white", "border-rose-200");
+            btn.classList.add("bg-emerald-500", "text-white", "border-emerald-600");
+
+            document.getElementById("s3-step-peel").classList.remove("hidden");
+            renderStage3Tiles();
+          } else {
+            playTone("error");
+            btn.classList.add("animate-shake", "border-rose-500", "bg-rose-100");
+            setTimeout(() => btn.classList.remove("animate-shake", "border-rose-500", "bg-rose-100"), 450);
+            gameState.s3WordPts = Math.max(4, gameState.s3WordPts - 4);
+            document.getElementById("s3-current-word-pts").textContent = String(gameState.s3WordPts);
+            showToast("שימו לב למשמעות ולצליל הפועל! נסו שוב (-4 נק׳)", "error");
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStage3Tiles() {
+      const wordObj = STAGE3_WORDS[gameState.s3Index];
+      renderPeelTiles("s3-letters-container", wordObj, gameState.s3PeeledSet, gameState.s3PeelDone, (idx, tileEl) => {
+        if (gameState.s3PeelDone) return;
+        const isAffix = wordObj.affixIndices.includes(idx);
+        if (isAffix) {
+          gameState.s3PeeledSet.add(idx);
+          playTone("pop");
+          if (gameState.s3PeeledSet.size === wordObj.affixIndices.length) {
+            completeStage3Peel();
+          } else {
+            renderStage3Tiles();
+          }
+        } else {
+          playTone("error");
+          tileEl.classList.add("animate-shake", "border-rose-500", "bg-rose-50");
+          setTimeout(() => tileEl.classList.remove("animate-shake", "border-rose-500", "bg-rose-50"), 450);
+          gameState.s3WordPts = Math.max(4, gameState.s3WordPts - 4);
+          document.getElementById("s3-current-word-pts").textContent = String(gameState.s3WordPts);
+          showToast("זוהי אות שורש! לא מקלפים אותה (-4 נק׳)", "error");
+        }
+      });
+    }
+
+    function completeStage3Peel() {
+      gameState.s3PeelDone = true;
+      playTone("success");
+
+      // Keep letter tiles visible on screen showing peeled affixes + green root letters!
+      renderStage3Tiles();
+
+      const banner = document.getElementById("s3-peel-banner");
+      banner.className = "bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 mb-4 text-center transition-colors";
+      document.getElementById("s3-peel-title").innerHTML = `✅ מצוין! האותיות המוספיות הוסרו ונשארו 3 אותיות השורש:`;
+
+      document.getElementById("s3-no-affix-wrap").classList.add("hidden");
+      document.getElementById("s3-step-binyan").classList.remove("hidden");
+      renderStage3BinyanButtons();
+    }
+
+    function renderStage3BinyanButtons() {
+      const wordObj = STAGE3_WORDS[gameState.s3Index];
+      const container = document.getElementById("s3-binyan-options");
+      container.innerHTML = "";
+
+      BINYANIM_LIST.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "p-3 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 text-center transition shadow-sm cursor-pointer flex flex-col items-center justify-center";
+        btn.innerHTML = `
+          <span class="font-black text-base text-slate-900">${b.label}</span>
+          <span class="text-[11px] text-slate-500 mt-0.5">${b.hint}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (b.id === wordObj.binyan) {
+            playTone("success");
+            gameState.s3Score += gameState.s3WordPts;
+            updateHeaderScore();
+
+            Array.from(container.children).forEach((child) => {
+              child.disabled = true;
+              child.classList.add("opacity-60", "cursor-default");
+            });
+            btn.classList.remove("opacity-60", "bg-white", "border-amber-200");
+            btn.classList.add("bg-emerald-500", "text-white", "border-emerald-600", "shadow-md");
+            btn.querySelectorAll("span").forEach((s) => s.classList.add("text-white"));
+
+            const fb = document.getElementById("s3-feedback");
+            fb.className = "mt-4 p-4 rounded-2xl text-sm sm:text-base font-bold text-center bg-emerald-100 border border-emerald-300 text-emerald-900 animate-pop";
+            fb.textContent = `אלופים! ״${wordObj.givenVerb}״ (אתמול הוא ${wordObj.correctPast}) שייך לבניין ${b.label} (+${gameState.s3WordPts} נקודות).`;
+            fb.classList.remove("hidden");
+
+            const nextWrap = document.getElementById("s3-next-wrap");
+            const nextBtn = document.getElementById("btn-s3-next");
+            nextBtn.textContent = gameState.s3Index < STAGE3_WORDS.length - 1 ? "לאתגר הבא ⬅️" : "סיום המשחק וצפייה בציון 🏅";
+            nextWrap.classList.remove("hidden");
+          } else {
+            playTone("error");
+            btn.classList.add("animate-shake", "border-rose-500", "bg-rose-50");
+            setTimeout(() => btn.classList.remove("animate-shake", "border-rose-500", "bg-rose-50"), 450);
+            gameState.s3WordPts = Math.max(4, gameState.s3WordPts - 4);
+            document.getElementById("s3-current-word-pts").textContent = String(gameState.s3WordPts);
+            showToast(`לא מדויק... התבוננו בצורת העבר "${wordObj.correctPast}" (-4 נק׳)`, "error");
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // ==================== FINISH GAME & SAVE SCORE ====================
+    async function finishGame() {
+      playTone("fanfare");
+      const total = gameState.s2Score + gameState.s3Score;
+
+      document.getElementById("sum-student-name").textContent = gameState.studentName;
+      document.getElementById("sum-student-class").textContent = gameState.studentClass;
+      document.getElementById("sum-s2-score").textContent = String(gameState.s2Score);
+      document.getElementById("sum-s3-score").textContent = String(gameState.s3Score);
+      document.getElementById("sum-total-score").textContent = String(total);
+
+      showScreen("screen-summary");
+
+      const statusEl = document.getElementById("sum-save-status");
+      statusEl.textContent = "⏳ שומר את הציון ברשימת הכיתה...";
+
+      await CloudStore.saveScore({
+        id: gameState.studentRecordId,
+        roomCode: gameState.roomCode,
+        studentName: gameState.studentName,
+        className: gameState.studentClass,
+        stage2Score: gameState.s2Score,
+        stage3Score: gameState.s3Score,
+        totalScore: total,
+        timestamp: new Date().toISOString()
+      });
+
+      statusEl.textContent = `✓ הציון (${total}/210) נשמר בהצלחה בחדר "${gameState.roomCode}"!`;
+    }
+
+    // ==================== STUDENT LEADERBOARD ====================
+    async function renderStudentLeaderboard(rawRoomCode) {
+      const code = normalizeCode(rawRoomCode);
+      const listEl = document.getElementById("student-leaderboard-list");
+      const subEl = document.getElementById("lb-room-subtitle");
+      if (!listEl) return;
+
+      if (!code) {
+        subEl.textContent = "הקלידו קוד חדר למעלה כדי לצפות בדירוג הכיתה";
+        listEl.innerHTML = `<div class="text-center text-slate-500 py-8 font-bold text-sm">טרם הוזן קוד חדר.</div>`;
+        return;
+      }
+
+      subEl.textContent = `חדר: ${code}`;
+      listEl.innerHTML = `<div class="text-center text-amber-700 py-8 font-bold text-sm">⏳ טוען את טבלת המובילים...</div>`;
+
+      const scores = await CloudStore.fetchScoresForRoom(code);
+      if (scores.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-slate-500 py-8 font-bold text-sm">עדיין אין תוצאות בחדר "${esc(code)}". היו הראשונים לסיים!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      scores.forEach((s, i) => {
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+        const row = document.createElement("div");
+        row.className = `flex items-center justify-between p-3 rounded-2xl border ${i < 3 ? "bg-amber-50/90 border-amber-300" : "bg-white border-slate-200"}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-white border border-amber-200 flex items-center justify-center font-black text-sm">${medal}</span>
+            <div>
+              <div class="font-black text-slate-900 text-sm">${esc(s.studentName)}</div>
+              <div class="text-xs font-bold text-slate-500">כיתה ${esc(s.className)}</div>
+            </div>
+          </div>
+          <div class="text-left">
+            <span class="font-black text-base text-emerald-700">${esc(s.totalScore)}</span>
+            <span class="text-xs text-slate-400 font-bold">/ 210</span>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // ==================== TEACHER PORTAL LOGIC ====================
+    function setTeacherPortalTab(tab) {
+      const tabCreate = document.getElementById("tab-teacher-create");
+      const tabLogin = document.getElementById("tab-teacher-login");
+      const formCreate = document.getElementById("form-teacher-create-room");
+      const formLogin = document.getElementById("form-teacher-login-room");
+
+      document.getElementById("tc-create-error").classList.add("hidden");
+      document.getElementById("tl-login-error").classList.add("hidden");
+
+      if (tab === "create") {
+        tabCreate.className = "py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-indigo-600 text-white shadow transition cursor-pointer";
+        tabLogin.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-indigo-900 hover:bg-white/70 transition cursor-pointer";
+        formCreate.classList.remove("hidden");
+        formLogin.classList.add("hidden");
+      } else {
+        tabLogin.className = "py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-indigo-600 text-white shadow transition cursor-pointer";
+        tabCreate.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-indigo-900 hover:bg-white/70 transition cursor-pointer";
+        formLogin.classList.remove("hidden");
+        formCreate.classList.add("hidden");
+        renderSavedRoomsQuickPills();
+      }
+    }
+
+    function renderSavedRoomsQuickPills() {
+      const wrap = document.getElementById("tl-saved-rooms-wrap");
+      const list = document.getElementById("tl-saved-rooms-list");
+      const rooms = Object.values(getLocalRooms());
+      if (rooms.length === 0) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      list.innerHTML = "";
+      rooms.forEach((r) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 font-extrabold text-xs transition cursor-pointer";
+        pill.textContent = `🔑 ${r.roomCode} (${r.teacherName})`;
+        pill.addEventListener("click", () => {
+          document.getElementById("tl-room-code").value = r.roomCode;
+          document.getElementById("tl-room-password").focus();
+        });
+        list.appendChild(pill);
+      });
+    }
+
+    function isGenericRoomCode(code) {
+      const clean = normalizeCode(code).replace(/[\s\-׳']/g, "");
+      if (clean.length < 4) return true;
+      const genericPatterns = [/^[א-ת]\d{1,2}$/, /^כיתה[א-ת]?\d{1,2}$/, /^ו\d{1,2}$/];
+      return genericPatterns.some((rx) => rx.test(clean));
+    }
+
+    async function openTeacherDashboard(roomObj) {
+      teacherState.activeRoom = roomObj;
+      document.getElementById("teacher-auth-view").classList.add("hidden");
+      document.getElementById("teacher-dashboard-view").classList.remove("hidden");
+
+      document.getElementById("td-teacher-name").textContent = roomObj.teacherName;
+      document.getElementById("td-room-code-badge").textContent = roomObj.roomCode;
+
+      const savedSitesUrl = safeStorageGet(SITES_URL_KEY) || "";
+      document.getElementById("td-sites-url-input").value = savedSitesUrl;
+
+      await refreshTeacherDashboardData();
+    }
+
+    async function refreshTeacherDashboardData() {
+      if (!teacherState.activeRoom) return;
+      const tbody = document.getElementById("td-results-tbody");
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-indigo-700 font-bold">⏳ טוען נתונים מעודכנים...</td></tr>`;
+
+      const scores = await CloudStore.fetchScoresForRoom(teacherState.activeRoom.roomCode);
+      teacherState.roomScores = scores;
+
+      // Update class filter options dynamically while preserving base classes
+      const filterSelect = document.getElementById("td-class-filter");
+      const currentVal = filterSelect.value;
+      const classSet = new Set(["ו׳1", "ו׳2", "ו׳3", "ו׳4"]);
+      scores.forEach((s) => {
+        if (s.className) classSet.add(s.className);
+      });
+
+      filterSelect.innerHTML = `<option value="ALL">כל הכיתות (${scores.length})</option>`;
+      Array.from(classSet).forEach((cls) => {
+        const count = scores.filter((s) => s.className === cls).length;
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = `${cls} (${count})`;
+        filterSelect.appendChild(opt);
+      });
+      if (Array.from(filterSelect.options).some((o) => o.value === currentVal)) {
+        filterSelect.value = currentVal;
+      }
+
+      renderTeacherFilteredTable();
+    }
+
+    function renderTeacherFilteredTable() {
+      const selectedClass = document.getElementById("td-class-filter").value;
+      const filtered = selectedClass === "ALL"
+        ? teacherState.roomScores
+        : teacherState.roomScores.filter((s) => s.className === selectedClass);
+
+      document.getElementById("td-stat-count").textContent = String(filtered.length);
+      if (filtered.length > 0) {
+        const sum = filtered.reduce((acc, item) => acc + item.totalScore, 0);
+        const max = Math.max(...filtered.map((item) => item.totalScore));
+        document.getElementById("td-stat-avg").textContent = String(Math.round(sum / filtered.length));
+        document.getElementById("td-stat-max").textContent = String(max);
+      } else {
+        document.getElementById("td-stat-avg").textContent = "0";
+        document.getElementById("td-stat-max").textContent = "0";
+      }
+
+      const tbody = document.getElementById("td-results-tbody");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-bold">אין עדיין ציונים להצגה בסינון זה.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((s, idx) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-indigo-50/40 transition";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-bold text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-black text-slate-900">${esc(s.studentName)}</td>
+          <td class="py-2.5 px-3 font-bold text-indigo-800">${esc(s.className)}</td>
+          <td class="py-2.5 px-3 font-bold text-amber-800">${esc(s.stage2Score)} / 90</td>
+          <td class="py-2.5 px-3 font-bold text-rose-800">${esc(s.stage3Score)} / 120</td>
+          <td class="py-2.5 px-3 font-black text-emerald-700">${esc(s.totalScore)} / 210</td>
+          <td class="py-2.5 px-3 text-center">
+            <button type="button" data-del-id="${esc(s.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition cursor-pointer">
+              מחק
+            </button>
+          </td>
+        `;
+        tr.querySelector("[data-del-id]").addEventListener("click", async () => {
+          await CloudStore.deleteSingleScore(s.id);
+          showToast(`הרשומה של ${s.studentName} נמחקה`, "info");
+          await refreshTeacherDashboardData();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==================== INITIALIZATION & EVENT BINDINGS ====================
+    function setupApp() {
+      initFirebase();
+
+      // Always start cleanly on the Student Login screen with empty fields
+      showScreen("screen-login");
+      const playerBar = document.getElementById("header-player-bar");
+      if (playerBar) {
+        playerBar.classList.add("hidden");
+        playerBar.classList.remove("flex");
+      }
+      ["input-room-code", "input-student-name", "input-student-class"].forEach((id) => {
+        const inp = document.getElementById(id);
+        if (inp) inp.value = "";
+      });
+
+      // Populate Apps Script code box immediately
+      const appsScriptBox = document.getElementById("apps-script-code-box");
+      if (appsScriptBox) {
+        appsScriptBox.value = APPS_SCRIPT_TEMPLATE;
+      }
+      const sheetsInput = document.getElementById("input-sheets-webapp-url");
+      if (sheetsInput) {
+        sheetsInput.value = getSheetsUrl();
+      }
+
+      // Check URL params (?room=... or ?mode=teacher)
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = params.get("room");
+      if (urlRoom) {
+        const roomInput = document.getElementById("input-room-code");
+        roomInput.value = normalizeCode(urlRoom);
+        roomInput.readOnly = true;
+        document.getElementById("locked-room-hint").classList.remove("hidden");
+      }
+      if (params.get("mode") === "teacher") {
+        document.getElementById("modal-teacher-portal").classList.remove("hidden");
+        setTeacherPortalTab("create");
+      }
+
+      // Quick class buttons on student login
+      document.querySelectorAll(".quick-class-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("input-student-class").value = btn.getAttribute("data-quick-class");
+        });
+      });
+
+      // Student Login Form Submit
+      document.getElementById("student-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const roomCode = normalizeCode(document.getElementById("input-room-code").value);
+        const studentName = document.getElementById("input-student-name").value.trim();
+        const studentClass = normalizeCode(document.getElementById("input-student-class").value);
+
+        if (!roomCode || !studentName || !studentClass) {
+          showToast("נא למלא את כל הפרטים כדי להיכנס למאפייה", "error");
+          return;
+        }
+
+        gameState.roomCode = roomCode;
+        gameState.studentName = studentName;
+        gameState.studentClass = studentClass;
+        gameState.studentRecordId = `${toDocId(roomCode)}_${toDocId(studentClass)}_${toDocId(studentName)}_${Date.now()}`;
+        gameState.stage1Baked = new Set();
+        gameState.s2Index = 0;
+        gameState.s2Score = 0;
+        gameState.s3Index = 0;
+        gameState.s3Score = 0;
+
+        document.getElementById("hdr-student-name").textContent = studentName;
+        document.getElementById("hdr-student-class").textContent = studentClass;
+        document.getElementById("header-player-bar").classList.remove("hidden");
+        document.getElementById("header-player-bar").classList.add("flex");
+        updateHeaderScore();
+
+        playTone("success");
+        renderStage1();
+        showScreen("screen-stage-1");
+      });
+
+      // Stage 1 -> Stage 2
+      document.getElementById("btn-stage1-next").addEventListener("click", () => {
+        gameState.s2Index = 0;
+        gameState.s2Score = 0;
+        startStage2Word();
+        showScreen("screen-stage-2");
+      });
+
+      // Stage 2: "No affixes" button
+      document.getElementById("btn-s2-no-affix").addEventListener("click", () => {
+        if (gameState.s2PeelDone) return;
+        const wordObj = STAGE2_WORDS[gameState.s2Index];
+        if (wordObj.affixIndices.length === 0) {
+          completeStage2Peel();
+        } else {
+          playTone("error");
+          gameState.s2WordPts = Math.max(3, gameState.s2WordPts - 3);
+          document.getElementById("s2-current-word-pts").textContent = String(gameState.s2WordPts);
+          showToast("דווקא יש במילה הזו אותיות תבנית! חפשו אותן (-3 נק׳)", "error");
+        }
+      });
+
+      // Stage 2 -> Next word or Stage 3
+      document.getElementById("btn-s2-next").addEventListener("click", () => {
+        if (gameState.s2Index < STAGE2_WORDS.length - 1) {
+          gameState.s2Index++;
+          startStage2Word();
+        } else {
+          gameState.s3Index = 0;
+          gameState.s3Score = 0;
+          startStage3Word();
+          showScreen("screen-stage-3");
+        }
+      });
+
+      // Stage 3: "No affixes" button
+      document.getElementById("btn-s3-no-affix").addEventListener("click", () => {
+        if (gameState.s3PeelDone) return;
+        const wordObj = STAGE3_WORDS[gameState.s3Index];
+        if (wordObj.affixIndices.length === 0) {
+          completeStage3Peel();
+        } else {
+          playTone("error");
+          gameState.s3WordPts = Math.max(4, gameState.s3WordPts - 4);
+          document.getElementById("s3-current-word-pts").textContent = String(gameState.s3WordPts);
+          showToast("דווקא יש במילה הזו אותיות תבנית! חפשו אותן (-4 נק׳)", "error");
+        }
+      });
+
+      // Stage 3 -> Next word or Summary
+      document.getElementById("btn-s3-next").addEventListener("click", () => {
+        if (gameState.s3Index < STAGE3_WORDS.length - 1) {
+          gameState.s3Index++;
+          startStage3Word();
+        } else {
+          finishGame();
+        }
+      });
+
+      // Play Again button
+      document.getElementById("btn-play-again").addEventListener("click", () => {
+        gameState.stage1Baked = new Set();
+        gameState.s2Index = 0;
+        gameState.s2Score = 0;
+        gameState.s3Index = 0;
+        gameState.s3Score = 0;
+        updateHeaderScore();
+        renderStage1();
+        showScreen("screen-stage-1");
+      });
+
+      // Sound Toggle
+      document.getElementById("btn-toggle-sound").addEventListener("click", (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+        showToast(soundEnabled ? "הצלילים הופעלו" : "הצלילים הושתקו", "info");
+      });
+
+      // Open Recipe Book Modal
+      document.getElementById("btn-open-recipe-book").addEventListener("click", () => {
+        document.getElementById("modal-recipe-book").classList.remove("hidden");
+      });
+
+      // Open Student Leaderboard Modal
+      const openLeaderboard = () => {
+        document.getElementById("modal-student-leaderboard").classList.remove("hidden");
+        const lookupInput = document.getElementById("lb-room-input");
+        if (gameState.roomCode) {
+          lookupInput.value = gameState.roomCode;
+          renderStudentLeaderboard(gameState.roomCode);
+        } else {
+          renderStudentLeaderboard(lookupInput.value);
+        }
+      };
+      document.getElementById("btn-open-student-leaderboard").addEventListener("click", openLeaderboard);
+      document.getElementById("btn-sum-leaderboard").addEventListener("click", openLeaderboard);
+      document.getElementById("btn-lb-load-room").addEventListener("click", () => {
+        renderStudentLeaderboard(document.getElementById("lb-room-input").value);
+      });
+
+      // Generic Close Modal Buttons
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-close-modal");
+          const modal = document.getElementById(targetId);
+          if (modal) modal.classList.add("hidden");
+        });
+      });
+
+      // ==================== TEACHER PORTAL TRIGGERS ====================
+      const openTeacherPortal = () => {
+        document.getElementById("modal-teacher-portal").classList.remove("hidden");
+        if (teacherState.activeRoom) {
+          openTeacherDashboard(teacherState.activeRoom);
+        } else {
+          document.getElementById("teacher-auth-view").classList.remove("hidden");
+          document.getElementById("teacher-dashboard-view").classList.add("hidden");
+          setTeacherPortalTab("create");
+        }
+      };
+
+      document.getElementById("btn-footer-teacher-entry").addEventListener("click", openTeacherPortal);
+
+      // Secret 5 rapid taps on Cupcake icon
+      let cupcakeClicks = 0;
+      let cupcakeTimer = null;
+      document.getElementById("secret-cupcake-btn").addEventListener("click", () => {
+        cupcakeClicks++;
+        clearTimeout(cupcakeTimer);
+        cupcakeTimer = setTimeout(() => { cupcakeClicks = 0; }, 1600);
+        if (cupcakeClicks >= 5) {
+          cupcakeClicks = 0;
+          openTeacherPortal();
+        }
+      });
+
+      document.getElementById("btn-close-teacher-portal").addEventListener("click", () => {
+        document.getElementById("modal-teacher-portal").classList.add("hidden");
+      });
+
+      // Teacher Tabs
+      document.getElementById("tab-teacher-create").addEventListener("click", () => setTeacherPortalTab("create"));
+      document.getElementById("tab-teacher-login").addEventListener("click", () => setTeacherPortalTab("login"));
+
+      // Generate Unique Room Code Button
+      document.getElementById("btn-generate-room-code").addEventListener("click", () => {
+        const teacherName = document.getElementById("tc-teacher-name").value.trim().split(" ")[0] || "מאפייה";
+        const randNum = Math.floor(100 + Math.random() * 900);
+        document.getElementById("tc-room-code").value = `${teacherName}-${randNum}`;
+      });
+
+      // Create New Room Form Submit
+      document.getElementById("form-teacher-create-room").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("tc-create-error");
+        errBox.classList.add("hidden");
+
+        const teacherName = document.getElementById("tc-teacher-name").value.trim();
+        const roomCode = normalizeCode(document.getElementById("tc-room-code").value);
+        const password = document.getElementById("tc-room-password").value.trim();
+
+        if (!teacherName || !roomCode || !password) {
+          errBox.textContent = "נא למלא את שם המורה, קוד החדר והסיסמה האישית.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        if (isGenericRoomCode(roomCode)) {
+          errBox.textContent = "קוד החדר קצר או כללי מדי (כמו ו1 או ו2). הוסיפו שם או מספר ייחודי כדי למנוע התנגשות עם מורים אחרים.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const existing = await CloudStore.fetchRoomByCode(roomCode);
+        if (existing && existing.password !== password) {
+          errBox.textContent = `קוד החדר "${roomCode}" כבר תפוס על ידי מורה אחר/ת. בחרו קוד שונה (או לחצו על 🎲 הצע קוד ייחודי).`;
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const savedRoom = await CloudStore.saveRoom({ teacherName, roomCode, password });
+        document.getElementById("tc-room-code").value = "";
+        document.getElementById("tc-room-password").value = "";
+        showToast(`החדר "${savedRoom.roomCode}" נוצר בהצלחה!`, "success");
+        await openTeacherDashboard(savedRoom);
+      });
+
+      // Login to Existing Room Form Submit
+      document.getElementById("form-teacher-login-room").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("tl-login-error");
+        errBox.classList.add("hidden");
+
+        const roomCode = normalizeCode(document.getElementById("tl-room-code").value);
+        const password = document.getElementById("tl-room-password").value.trim();
+
+        if (!roomCode || !password) {
+          errBox.textContent = "נא להקליד קוד חדר וסיסמה.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const existing = await CloudStore.fetchRoomByCode(roomCode);
+        if (existing) {
+          if (existing.password === password) {
+            document.getElementById("tl-room-password").value = "";
+            await openTeacherDashboard(existing);
+            return;
+          } else {
+            errBox.textContent = "הסיסמה שהוקלדה אינה תואמת לחדר זה.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+        }
+
+        // If browser storage was cleared (e.g. iframe reload) and no other teacher claimed this code, restore cleanly
+        if (!isGenericRoomCode(roomCode)) {
+          const restored = await CloudStore.saveRoom({
+            teacherName: "מורה",
+            roomCode,
+            password
+          });
+          document.getElementById("tl-room-password").value = "";
+          showToast(`החדר "${restored.roomCode}" נטען ונפתח!`, "success");
+          await openTeacherDashboard(restored);
+        } else {
+          errBox.textContent = "לא נמצא חדר בקוד זה. עברו ללשונית ״יצירת חדר חדש למורה״ כדי לפתוח חדר חדש.";
+          errBox.classList.remove("hidden");
+        }
+      });
+
+      // Dashboard Room Switching & Logout Buttons
+      document.getElementById("btn-td-new-room").addEventListener("click", () => {
+        const prevTeacher = teacherState.activeRoom ? teacherState.activeRoom.teacherName : "";
+        teacherState.activeRoom = null;
+        document.getElementById("teacher-dashboard-view").classList.add("hidden");
+        document.getElementById("teacher-auth-view").classList.remove("hidden");
+        setTeacherPortalTab("create");
+        document.getElementById("tc-teacher-name").value = prevTeacher;
+        document.getElementById("tc-room-code").value = "";
+        document.getElementById("tc-room-password").value = "";
+      });
+
+      document.getElementById("btn-td-switch-room").addEventListener("click", () => {
+        teacherState.activeRoom = null;
+        document.getElementById("teacher-dashboard-view").classList.add("hidden");
+        document.getElementById("teacher-auth-view").classList.remove("hidden");
+        setTeacherPortalTab("login");
+      });
+
+      document.getElementById("btn-td-logout").addEventListener("click", () => {
+        teacherState.activeRoom = null;
+        document.getElementById("teacher-dashboard-view").classList.add("hidden");
+        document.getElementById("teacher-auth-view").classList.remove("hidden");
+        setTeacherPortalTab("create");
+        document.getElementById("modal-teacher-portal").classList.add("hidden");
+        showToast("יצאת מדו״ח המורה", "info");
+      });
+
+      // Copy Student Invite (with Google Sites URL)
+      document.getElementById("btn-copy-student-invite").addEventListener("click", () => {
+        if (!teacherState.activeRoom) return;
+        const sitesUrl = document.getElementById("td-sites-url-input").value.trim();
+        if (sitesUrl) {
+          safeStorageSet(SITES_URL_KEY, sitesUrl);
+        }
+        const linkPart = sitesUrl ? `\n🔗 קישור למשחק: ${sitesUrl}` : "";
+        const inviteText = `היי תלמידים! 🧁\nנכנסים עכשיו למשחק ״מאפיית הפעלים״ לתרגול שורשים ובניינים:${linkPart}\n🔑 קוד החדר שלנו: ${teacherState.activeRoom.roomCode}\nבהצלחה!`;
+        copyTextSafely(inviteText);
+        showToast("הקישור וההודעה המוכנה לתלמידים הועתקו ללוח!", "success");
+      });
+
+      // Class Filter Change & Refresh
+      document.getElementById("td-class-filter").addEventListener("change", renderTeacherFilteredTable);
+      document.getElementById("btn-td-refresh").addEventListener("click", async () => {
+        await refreshTeacherDashboardData();
+        showToast("הנתונים רועננו", "info");
+      });
+
+      // Copy Text Report
+      document.getElementById("btn-td-copy-report").addEventListener("click", () => {
+        if (!teacherState.activeRoom) return;
+        const selectedClass = document.getElementById("td-class-filter").value;
+        const rows = selectedClass === "ALL"
+          ? teacherState.roomScores
+          : teacherState.roomScores.filter((s) => s.className === selectedClass);
+
+        const lines = [
+          `דו״ח ציונים - מאפיית הפעלים | חדר: ${teacherState.activeRoom.roomCode} | סינון: ${selectedClass === "ALL" ? "כל הכיתות" : selectedClass}`,
+          ...rows.map((s, i) => `${i + 1}. ${s.studentName} (${s.className}) - שלב 2: ${s.stage2Score}/90 | שלב 3: ${s.stage3Score}/120 | סה״כ: ${s.totalScore}/210`)
+        ];
+        copyTextSafely(lines.join("\n"));
+        showToast("הדו״ח הועתק ללוח!", "success");
+      });
+
+      // Export CSV
+      document.getElementById("btn-td-export-csv").addEventListener("click", () => {
+        if (!teacherState.activeRoom) return;
+        const selectedClass = document.getElementById("td-class-filter").value;
+        const rows = selectedClass === "ALL"
+          ? teacherState.roomScores
+          : teacherState.roomScores.filter((s) => s.className === selectedClass);
+
+        const header = ["שם התלמיד/ה", "כיתה", "שלב 2 (מתוך 90)", "שלב 3 (מתוך 120)", "ציון סופי (מתוך 210)"];
+        const csvLines = [
+          "\uFEFF" + header.join(","),
+          ...rows.map((s) => `"${s.studentName.replace(/"/g, '""')}","${s.className}",${s.stage2Score},${s.stage3Score},${s.totalScore}`)
+        ];
+        const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `verb_bakery_${teacherState.activeRoom.roomCode}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("קובץ האקסל (CSV) ירד למחשב!", "success");
+      });
+
+      // Selective Class Delete Modal
+      document.getElementById("btn-td-open-delete-modal").addEventListener("click", () => {
+        if (!teacherState.activeRoom) return;
+        document.getElementById("del-modal-room-name").textContent = teacherState.activeRoom.roomCode;
+        const select = document.getElementById("del-target-class-select");
+        const classes = new Set();
+        teacherState.roomScores.forEach((s) => {
+          if (s.className) classes.add(s.className);
+        });
+
+        select.innerHTML = `<option value="ALL">כל הכיתות בחדר זה (${teacherState.roomScores.length} רשומות)</option>`;
+        Array.from(classes).forEach((cls) => {
+          const count = teacherState.roomScores.filter((s) => s.className === cls).length;
+          const opt = document.createElement("option");
+          opt.value = cls;
+          opt.textContent = `רק כיתה ${cls} (${count} רשומות)`;
+          select.appendChild(opt);
+        });
+
+        document.getElementById("modal-delete-class").classList.remove("hidden");
+      });
+
+      document.getElementById("btn-confirm-delete-class").addEventListener("click", async () => {
+        if (!teacherState.activeRoom) return;
+        const targetClass = document.getElementById("del-target-class-select").value;
+        await CloudStore.deleteClassScores(teacherState.activeRoom.roomCode, targetClass);
+        document.getElementById("modal-delete-class").classList.add("hidden");
+        showToast(targetClass === "ALL" ? "כל הנתונים בחדר נמחקו" : `נתוני כיתה ${targetClass} נמחקו בהצלחה`, "success");
+        await refreshTeacherDashboardData();
+      });
+
+      // ==================== GOOGLE SHEETS SYNC MODAL ====================
+      document.getElementById("btn-open-sheets-config").addEventListener("click", () => {
+        document.getElementById("input-sheets-webapp-url").value = getSheetsUrl();
+        document.getElementById("modal-sheets-config").classList.remove("hidden");
+      });
+
+      document.getElementById("btn-copy-apps-script").addEventListener("click", (e) => {
+        const box = document.getElementById("apps-script-code-box");
+        box.value = APPS_SCRIPT_TEMPLATE;
+        box.focus();
+        box.select();
+        copyTextSafely(APPS_SCRIPT_TEMPLATE);
+        const btn = e.currentTarget;
+        const orig = btn.textContent;
+        btn.textContent = "✅ הקוד הועתק!";
+        btn.classList.replace("bg-slate-800", "bg-emerald-600");
+        showToast("קוד ה-Apps Script הועתק! הדביקו אותו בגיליון.", "success");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.replace("bg-emerald-600", "bg-slate-800");
+        }, 2500);
+      });
+
+      document.getElementById("btn-save-sheets-url").addEventListener("click", () => {
+        const url = document.getElementById("input-sheets-webapp-url").value.trim();
+        safeStorageSet(SHEETS_URL_KEY, url);
+        showToast(url ? "חיבור ה-Google Sheets נשמר בהצלחה!" : "כתובת השרת נוקתה", "success");
+      });
+
+      document.getElementById("btn-export-embedded-html").addEventListener("click", () => {
+        const url = document.getElementById("input-sheets-webapp-url").value.trim() || getSheetsUrl();
+        if (url) {
+          safeStorageSet(SHEETS_URL_KEY, url);
+        }
+
+        // Clone current document and reset ALL screens & modals so Google Sites always opens at the beginning of the game
+        const cloneDoc = document.documentElement.cloneNode(true);
+        const modalIds = [
+          "modal-recipe-book",
+          "modal-student-leaderboard",
+          "modal-teacher-portal",
+          "modal-delete-class",
+          "modal-sheets-config"
+        ];
+        modalIds.forEach((id) => {
+          const m = cloneDoc.querySelector(`#${id}`);
+          if (m && !m.classList.contains("hidden")) {
+            m.classList.add("hidden");
+          }
+        });
+
+        // Force Student Login screen to be visible and hide all game stages & summary screen
+        const loginScreen = cloneDoc.querySelector("#screen-login");
+        if (loginScreen) loginScreen.classList.remove("hidden");
+
+        ["screen-stage-1", "screen-stage-2", "screen-stage-3", "screen-summary", "stage-stepper", "header-player-bar", "locked-room-hint"].forEach((id) => {
+          const el = cloneDoc.querySelector(`#${id}`);
+          if (el) {
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+          }
+        });
+
+        // Clear any test values from student input fields
+        ["input-room-code", "input-student-name", "input-student-class"].forEach((id) => {
+          const inp = cloneDoc.querySelector(`#${id}`);
+          if (inp) {
+            inp.value = "";
+            inp.removeAttribute("value");
+            inp.readOnly = false;
+            inp.removeAttribute("readonly");
+          }
+        });
+
+        // Reset Teacher Portal view inside exported HTML so no active session or data leaks
+        const tAuth = cloneDoc.querySelector("#teacher-auth-view");
+        if (tAuth) tAuth.classList.remove("hidden");
+        const tDash = cloneDoc.querySelector("#teacher-dashboard-view");
+        if (tDash) tDash.classList.add("hidden");
+        const tBody = cloneDoc.querySelector("#td-results-tbody");
+        if (tBody) tBody.innerHTML = "";
+        const tBadge = cloneDoc.querySelector("#td-room-code-badge");
+        if (tBadge) tBadge.textContent = "---";
+
+        // Reset dynamic containers in clone so they don't duplicate on load
+        const toastEl = cloneDoc.querySelector("#toast-container");
+        if (toastEl) toastEl.innerHTML = "";
+        const wrapEl = cloneDoc.querySelector("#embedded-html-box-wrap");
+        if (wrapEl) wrapEl.classList.add("hidden");
+
+        let fullHtml = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+        if (url) {
+          fullHtml = fullHtml.replace(
+            /const EMBEDDED_SHEETS_URL = ".*?";/,
+            `const EMBEDDED_SHEETS_URL = ${JSON.stringify(url)};`
+          );
+        }
+
+        const outBox = document.getElementById("embedded-html-code-box");
+        const outWrap = document.getElementById("embedded-html-box-wrap");
+        outWrap.classList.remove("hidden");
+        outBox.value = fullHtml;
+        outBox.focus();
+        outBox.select();
+        copyTextSafely(fullHtml);
+        showToast("קוד המשחק המוכן ל-Google Sites הועתק ללוח!", "success");
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", setupApp);
+    } else {
+      setupApp();
+    }
+  </script>
+
+</body></html>
