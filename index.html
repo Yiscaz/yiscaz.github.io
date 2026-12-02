@@ -61,9 +61,9 @@
 <script>
 /* =========================================================
    כאן מוסיפים תכנים חדשים לאתר.
-   כדי להוסיף משחק: העלו את קובץ המשחק לתיקייה games,
+   כדי להוסיף משחק: העלו את קובץ המשחק למאגר (ליד index.html),
    ואז העתיקו שורה קיימת ברשימה של הנושא המתאים ושנו אותה.
-   file = שם הקובץ בתיקיית games (או קישור מלא לאתר חיצוני)
+   file = שם קובץ המשחק (או קישור מלא לאתר חיצוני)
    ========================================================= */
 const SECTIONS = [
   {
@@ -107,7 +107,7 @@ for (const s of SECTIONS) {
   const grid = document.createElement("div"); grid.className = "grid";
   if (!s.items.length) grid.innerHTML = `<div class="empty">תכנים חדשים בקרוב ✨</div>`;
   for (const it of s.items) {
-    const href = /^https?:/.test(it.file) ? it.file : "games/" + it.file;
+    const href = /^https?:/.test(it.file) ? it.file : it.file;
     const c = document.createElement("a");
     c.className = "card"; c.href = href; c.target = "_blank"; c.rel = "noopener";
     c.innerHTML = `<div class="emoji">${it.emoji}</div><h3>${it.title}</h3><p>${it.text}</p>
