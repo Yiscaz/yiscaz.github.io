@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משימת חלל</title>
+<meta name="claude:search" content="משחק חינוכי אינטראקטיבי בעברית לילדים בגיל 10 על מערכת השמש. השחקנים מסדרים את שמונת כוכבי הלכת לפי המרחק מהשמש, משווים את הגדלים שלהם לפירות, ומנחשים לאיזה כוכב לכת יש יותר ירחים. עיצוב חללי כהה עם כוכבי לכת מצוירים, ניקוד ותעודת אסטרונאוט בסוף. משחק טריוויה והתאמה בסגנון חידון.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful mission briefing for 10-year-olds, warm and encouraging
+   IDEA: a spacecraft's mission console in deep space
+   PICTURE: hand-drawn planets, fruits and moon swarms that ARE the game pieces
+   COLOUR and TYPE: deep space ink, sun orange, coral for misses, mint for hits; Secular One + Rubik
+   LAYOUT: modest header with progress, one big console card holding each stage */
+:root{color-scheme:dark;--bg:#0d1330;--deep:#070b20;--card:#161e47;--line:#2c3770;--ink:#f6f3ff;--mute:#aeb4dc;--sun:#ff9a3c;--hot:#ff5c74;--ok:#4fe0a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;background:var(--bg);background-image:radial-gradient(1.5px 1.5px at 30px 40px,#fff9,transparent),radial-gradient(1px 1px at 120px 150px,#fff7,transparent),radial-gradient(1px 1px at 200px 60px,#fffa,transparent),radial-gradient(1.5px 1.5px at 260px 220px,#fff6,transparent),radial-gradient(1px 1px at 80px 260px,#fff8,transparent);background-size:300px 300px}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
+h1,h2{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0 0 .3em}
+.btn{font:600 18px Rubik,sans-serif;min-height:48px;padding:10px 26px;border-radius:999px;border:0;background:var(--sun);color:#1c1030;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+.scroll{overflow-x:auto}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="sh" cx=".36" cy=".34" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<radialGradient id="g-mer"><stop offset="0" stop-color="#c9c4bb"/><stop offset="1" stop-color="#7a756e"/></radialGradient>
+<radialGradient id="g-ven"><stop offset="0" stop-color="#f8e2a8"/><stop offset="1" stop-color="#d89c4c"/></radialGradient>
+<radialGradient id="g-mar"><stop offset="0" stop-color="#ee8355"/><stop offset="1" stop-color="#a23a1c"/></radialGradient>
+<radialGradient id="g-ura"><stop offset="0" stop-color="#c8f4f4"/><stop offset="1" stop-color="#62bccb"/></radialGradient>
+<radialGradient id="g-nep"><stop offset="0" stop-color="#7d97f2"/><stop offset="1" stop-color="#2b44b4"/></radialGradient>
+<linearGradient id="g-jup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6bf8b"/><stop offset=".22" stop-color="#c2864f"/><stop offset=".36" stop-color="#f0d6ab"/><stop offset=".5" stop-color="#b06b3b"/><stop offset=".64" stop-color="#ecca9c"/><stop offset=".8" stop-color="#c78f58"/><stop offset="1" stop-color="#e2b783"/></linearGradient>
+<linearGradient id="g-sat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dda8"/><stop offset=".3" stop-color="#d6b46c"/><stop offset=".5" stop-color="#f4e3b6"/><stop offset=".7" stop-color="#c7a058"/><stop offset="1" stop-color="#eed8a0"/></linearGradient>
+</defs></svg>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;max-width:1080px;margin:0 auto;padding-bottom:8px}
+.top h1{font-size:clamp(34px,6vw,50px);color:var(--sun)}
+.top p{margin:0;color:var(--mute)}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{padding:6px 14px;border-radius:999px;border:2px solid var(--line);color:var(--mute);font-size:15px;white-space:nowrap}
+.pill.on{border-color:var(--sun);color:var(--ink);background:#ff9a3c22}
+.score{font:600 18px Rubik;background:var(--deep);padding:8px 16px;border-radius:14px;white-space:nowrap}
+.score b{color:var(--sun);font-size:22px}
+#mute{min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:15px Rubik;cursor:pointer}
+</style>
+<header class="band top">
+  <div><h1>משימת חלל</h1><p>סוכנות החלל צריכה טירונים חדשים. מוכנים?</p></div>
+  <div class="hud">
+    <span class="pill">1 · סדר</span><span class="pill">2 · זיכרון</span><span class="pill">3 · גדלים</span><span class="pill">4 · ירחים</span><span class="pill">5 · התאמה</span>
+    <span class="score">ניקוד: <b id="sc">0</b></span>
+    <button id="mute" aria-pressed="false">צליל: פועל</button>
+  </div>
+</header>
+
+<style>
+main{padding-top:0}
+.con{max-width:1080px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:clamp(18px,3vw,36px);box-shadow:0 20px 60px #0008}
+.con h2{font-size:clamp(28px,4.5vw,40px)}
+.lead{font-size:19px;margin:0 0 14px;max-width:60ch}
+.cnt{color:var(--mute);margin:0 0 12px;font-size:15px}
+#msg{min-height:3.2em;margin:18px 0 0;padding:12px 16px;border-radius:14px;background:var(--deep);font-size:18px}
+#msg:empty{visibility:hidden}
+#msg.ok{border-inline-start:5px solid var(--ok)}#msg.err{border-inline-start:5px solid var(--hot)}
+.go{margin-top:18px;animation:pop .35s}
+.intro{display:grid;gap:18px;justify-items:start}
+.parade{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.steps{margin:0;padding-inline-start:1.2em;font-size:18px}.steps li{margin:6px 0}
+/* stage 1 */
+.orbit{display:flex;gap:14px;align-items:center}
+.sun{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font:600 16px Rubik;color:#3a1500;background:radial-gradient(circle at 40% 35%,#fff3b8,#ffc23d 45%,#ff7a1a);box-shadow:0 0 40px #ff9a3c99}
+.slots{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.slots li{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:16px;display:grid;place-items:center;align-content:center;text-align:center;font-size:13px;padding:4px}
+.slots li.in{border-style:solid;border-color:var(--ok);background:#4fe0a812;animation:pop .35s}
+.num{font:28px "Secular One";color:var(--line)}
+.mnem{font:clamp(20px,3vw,26px) "Secular One";color:var(--mute);margin:18px 0;text-wrap:balance}
+.mnem span{transition:color .3s}.mnem .on{color:var(--sun)}
+.tray{display:flex;flex-wrap:wrap;gap:10px}
+.pb{display:grid;justify-items:center;gap:2px;padding:10px 12px;min-width:92px;border-radius:16px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:600 15px Rubik;cursor:pointer}
+.pb:hover{border-color:var(--sun)}
+.no{animation:shake .4s;border-color:var(--hot)!important}
+.pb[hidden]{display:none}
+.slots li.bad{border-style:solid;border-color:var(--hot);background:#ff5c7414}
+.slotb{display:grid;justify-items:center;gap:2px;width:100%;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0}
+.pb.hint{border-color:var(--ok);box-shadow:0 0 0 4px #4fe0a844}
+@media(max-width:700px){.orbit{flex-direction:column;align-items:stretch}.sun{width:100%;height:46px;border-radius:0 0 999px 999px}.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* stage 2 */
+.q2{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;margin-bottom:16px}
+.q2>div{display:grid;justify-items:center;gap:4px;text-align:center}
+.ref span{color:var(--mute);font-size:15px}.big b{font-size:20px}
+.fruits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.fb{display:grid;justify-items:center;align-content:end;gap:8px;min-height:150px;padding:12px 6px;border-radius:16px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:600 15px Rubik;cursor:pointer}
+.fb:hover:not(:disabled){border-color:var(--sun)}
+.fb:disabled{cursor:default;opacity:.45}.fb.yes{opacity:1;border-color:var(--ok);background:#4fe0a818}
+@media(max-width:700px){.fruits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.line{display:flex;align-items:center;gap:10px;padding:16px 0;min-height:260px}
+.line figure{margin:0;flex:none;display:grid;justify-items:center;gap:6px;min-width:76px;text-align:center;font-size:14px}
+.line small{display:block;color:var(--mute);font-size:13px;white-space:nowrap}
+.line{min-height:420px}
+.sunwall{position:relative;width:110px;height:360px;overflow:hidden}
+.sunwall i{position:absolute;width:1308px;height:1308px;border-radius:50%;top:-474px;left:24px;background:radial-gradient(circle,#fff6c4,#ffc23d 70%,#ff7a1a)}
+.line .sunf small{white-space:normal;width:110px}
+/* stage 3 */
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center}
+.mc{display:grid;justify-items:center;gap:2px;background:var(--deep);border-radius:20px;padding:12px}
+.mc b{font-size:20px}.mc .n{font:44px "Secular One";color:var(--sun);font-variant-numeric:tabular-nums}
+.vs{font:24px "Secular One";color:var(--mute)}
+.dots{transition:opacity .8s}.hide .dots{opacity:0}
+.ch{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+@media(max-width:600px){.duel{grid-template-columns:1fr}.vs{font-size:18px}}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* match */
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.zone{display:grid;justify-items:center;align-content:start;gap:2px;min-height:150px;padding:10px;border-radius:16px;border:2px dashed var(--line);background:var(--deep);color:var(--ink);font:15px Rubik;cursor:pointer}
+.zn{font:40px "Secular One";color:var(--sun);line-height:1.1}.zone small{color:var(--mute);font-size:14px}
+.zone .slot{display:grid;justify-items:center;font-size:14px}
+.zone.over{border-style:solid;border-color:var(--sun)}.zone.full{border-style:solid;border-color:var(--ok)!important;background:#4fe0a833;cursor:default;opacity:1}.zone.full .zn{color:var(--ok)}
+.tok{touch-action:none}.tok.sel{border-color:var(--sun);box-shadow:0 0 0 4px #ff9a3c55}
+.dragg{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:9;box-shadow:0 12px 30px #000b}
+@media(max-width:600px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* end */
+.cert{border:4px double var(--sun);border-radius:22px;padding:clamp(18px,4vw,40px);text-align:center;display:grid;gap:10px;justify-items:center;background:radial-gradient(circle at 50% 0,#ff9a3c22,transparent 60%)}
+.cert .kick{color:var(--mute);margin:0}
+.cert input{font:18px Rubik;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--ink);width:min(320px,100%);text-align:center}
+.who{font:clamp(28px,5vw,42px) "Secular One";color:var(--sun);margin:0;min-height:1.2em}
+.stars{font-size:44px;color:#ffc23d;margin:0;letter-spacing:6px}
+.cert p{margin:0}
+</style>
+<main class="band">
+  <div class="con"><div id="scr"></div><p id="msg" aria-live="polite"></p></div>
+</main>
+
+<style>footer{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 32px;color:var(--mute);font-size:14px}</style>
+<footer>מספרי הירחים במשחק נכונים לאביב 2026. אסטרונומים עדיין מגלים ירחים חדשים, ולכן המספרים ממשיכים לעלות. הגדלים מחושבים לפי הקוטר של כל כוכב לכת.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const P=[
+{k:'mer',n:'כוכב חמה',r:.38,m:0,f:'chick',t:'הוא הכי קרוב לשמש והכי קטן. שנה שלמה שם נמשכת רק 88 ימים!',mt:'לכוכב חמה אין ירחים בכלל.'},
+{k:'ven',n:'נוגה',r:.95,m:0,f:'tom',t:'הוא הכוכב הכי חם במערכת השמש, חם יותר אפילו מכוכב חמה.',mt:'לכוכב חמה אין ירחים, גם לנוגה אין ירחים. רק לשני כוכבי הלכת הללו אין ירחים.'},
+{k:'ear',n:'כדור הארץ',r:1,m:1,f:'tom',t:'זה הבית שלנו! הכוכב היחיד שידוע לנו שיש בו חיים.',mt:'הירח שלנו הוא המקום היחיד מחוץ לכדור הארץ שבני אדם דרכו עליו.'},
+{k:'mar',n:'מאדים',r:.53,m:2,f:'blue',t:'זה הכוכב האדום, והוא בערך חצי מכדור הארץ.',mt:'הירחים של מאדים, פובוס ודימוס, קטנים מאוד. אולי הם אסטרואידים שנלכדו.'},
+{k:'jup',n:'צדק',r:10.97,m:115,f:'water',t:'הענק של מערכת השמש: יותר מ-1,000 כדורי ארץ היו נכנסים בתוכו.',mt:'לצדק יש 115 ירחים (לפי הספירה שנערכה ב-2026), שהגדול שבהם, גנימד, הוא הירח הגדול ביותר במערכת השמש.'},
+{k:'sat',n:'שבתאי',r:9.14,m:292,f:'melon',t:'הטבעות שלו עשויות מיליארדי גושים של קרח ואבן.',mt:'שבתאי הוא אלוף הירחים! לירח שלו טיטאן יש אפילו אטמוספרה.'},
+{k:'ura',n:'אורנוס',r:3.98,m:29,f:'grape',t:'הוא מסתובב כשהוא שוכב על הצד, כמו כדור שמתגלגל.',mt:'רוב הירחים של אורנוס נקראים על שם דמויות ממחזות של שייקספיר.'},
+{k:'nep',n:'נפטון',r:3.86,m:16,f:'grape',t:'הוא הכי רחוק מהשמש, ויש בו הרוחות הכי חזקות במערכת השמש.',mt:'טריטון, הירח הגדול של נפטון, מקיף אותו בכיוון ההפוך.'}];
+const FR={chick:['גרגר חומוס',22],blue:['אוכמנייה',28],tom:['עגבניית שרי',36],grape:['אשכולית',62],melon:['מלון',80],water:['אבטיח',98]};
+const MN=['כל','נמלה','אוכלת','מלפפון','צהוב,','שוקולד,','אבטיח','ונקניק'];
+const scr=$('#scr');
+let score=0,mute=false,ac;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tone(f,d){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(d||.14));o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.14))}catch(e){}}
+const good=()=>{tone(660);setTimeout(()=>tone(880),90)},bad=()=>tone(170,.28);
+function add(n){score=Math.max(0,score+n);$('#sc').textContent=score}
+function say(t,c){const m=$('#msg');m.textContent=t||'';m.className=c||''}
+function step(i){document.querySelectorAll('.pill').forEach((p,j)=>p.classList.toggle('on',j===i))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nextBtn(fn,label){const b=document.createElement('button');b.className='btn go';b.textContent=label||'לשלב הבא';b.onclick=()=>{fn();window.scrollTo({top:0,behavior:'smooth'})};scr.append(b);b.focus({preventScroll:true})}
+function plIn(k){
+  const ring=k==='sat',rg='fill="none" stroke="#cdb57f" stroke-width="7" transform="rotate(-18)"';
+  const body=k==='ear'?'<circle r="40" fill="#2f74d0"/><path d="M-22-24c10-6 22 0 18 10s-14 6-20 16-12 0-10-10 4-12 12-16zM8 6c10-4 22 2 20 12s-12 14-20 8-8-16 0-20z" fill="#4caf63"/>':`<circle r="40" fill="url(#g-${k})"/>`;
+  return (ring?`<path d="M-58 0A58 14 0 0 1 58 0" ${rg}/>`:'')+body+'<circle r="40" fill="url(#sh)"/>'+(ring?`<path d="M58 0A58 14 0 0 1-58 0" ${rg}/>`:'');
+}
+const pl=(k,s)=>`<svg viewBox="-62 -62 124 124" width="${s}" height="${s}" aria-hidden="true">${plIn(k)}</svg>`;
+function fr(k,s){
+  const d={
+    chick:'<circle r="42" fill="#e6cc96" stroke="#b8975a" stroke-width="3"/><path d="M-6-38q12 14 0 30" fill="none" stroke="#b8975a" stroke-width="4"/>',
+    blue:'<circle r="44" fill="#3e4fa0"/><path d="M0-44l5 7 8-2-4 7 4 7-8-2-5 7-5-7-8 2 4-7-4-7 8 2z" fill="#262f6a"/>',
+    tom:'<circle r="42" fill="#e5392b"/><path d="M0-46l6 8 10-3-6 9 8 6h-11l-7 8-3-10-10-2 9-6-4-10z" fill="#3e9b3a"/>',
+    grape:'<circle r="45" fill="#f59a4a"/><g fill="#fbc080"><circle cx="-14" cy="-10" r="3"/><circle cx="10" cy="-20" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="-6" cy="16" r="3"/><circle cx="-24" cy="10" r="3"/></g>',
+    melon:'<ellipse rx="46" ry="40" fill="#d6cf78"/><path d="M-30-30Q0 0 30 30M-44 0Q0 12 44 0M30-30Q0 0-30 30M0-40Q8 0 0 40" fill="none" stroke="#a9a24c" stroke-width="2.5"/>',
+    water:'<ellipse rx="47" ry="40" fill="#2f8a3e"/><path d="M-30-30q8 30 0 60l6 2q8-32 0-64zM-6-40q8 40 0 80h7q8-40 0-80zM20-34q8 34 0 68l6-3q6-30 0-62z" fill="#1c5a27"/>'}[k];
+  return `<svg viewBox="-50 -50 100 100" width="${s}" height="${s}" aria-hidden="true">${d}<ellipse rx="45" ry="41" fill="url(#sh)"/></svg>`;
+}
+function moons(p,hide){
+  let dots='';const m=p.m,dr=m>60?1.9:m>10?3:5.5;
+  for(let i=0;i<m;i++){const a=i*2.39996,rr=54+40*Math.sqrt((i+.5)/m);dots+=`<circle cx="${(Math.cos(a)*rr).toFixed(1)}" cy="${(Math.sin(a)*rr).toFixed(1)}" r="${dr}"/>`}
+  return `<svg class="${hide?'hide':''}" viewBox="-100 -100 200 200" width="180" height="180" aria-hidden="true"><svg x="-48" y="-48" width="96" height="96" viewBox="-62 -62 124 124">${plIn(p.k)}</svg><g class="dots" fill="#ece6d2">${dots}</g></svg>`;
+}
+const mtxt=m=>m===0?'אין ירחים':m===1?'יש ירח אחד':m===2?'יש שני ירחים':`יש ${m} ירחים`;
+const nm1=p=>p.k==='ear'?'ארץ':p.n;
+const rel=p=>p.r<1?`${Math.round(p.r*100)}% מכדור הארץ`:p.r===1?'קנה המידה':`פי ${p.r.toFixed(1)}`;
+
+function intro(){
+  step(-1);say('');
+  scr.innerHTML=`<div class="intro"><div class="parade">${P.map(p=>pl(p.k,p.k==='jup'||p.k==='sat'?78:p.k==='ura'||p.k==='nep'?58:40)).join('')}</div>
+  <h2>ברוכים הבאים, טירונים!</h2>
+  <p class="lead">כדי לקבל תעודת אסטרונאוט עליכם לעבור חמש תחנות במערכת השמש. על כל תשובה נכונה מקבלים נקודות, ועל טעות מורידים קצת.</p>
+  <ol class="steps"><li><b>מסלול ההמראה:</b> מסדרים את כוכבי הלכת לפי המרחק מהשמש</li><li><b>מבחן זיכרון:</b> מסדרים שוב, הפעם בלי רמזים</li><li><b>השוק הקוסמי:</b> מגלים כמה גדול כל כוכב לכת בעזרת פירות</li><li><b>ספירת ירחים:</b> מנחשים למי יש יותר ירחים</li><li><b>מי הבעלים של הירחים:</b> גוררים כל כוכב לכת למספר הירחים שלו</li></ol>
+  <button class="btn" id="go">יוצאים לדרך!</button></div>`;
+  $('#go').onclick=s1;
+}
+
+function s1(){
+  step(0);let next=0,miss=0;
+  scr.innerHTML=`<h2>שלב 1: מסלול ההמראה</h2><p class="lead">סדרו את כוכבי הלכת מהשמש והחוצה: לחצו כל פעם על הכוכב שבא עכשיו.</p>
+  <div class="orbit"><div class="sun">השמש</div><ol class="slots">${P.map((p,i)=>`<li id="sl${i}"><span class="num">${i+1}</span></li>`).join('')}</ol></div>
+  <p class="mnem">${MN.map((w,i)=>`<span id="mw${i}">${w}</span>`).join(' ')}</p>
+  <div class="tray">${shuffle(P.map((_,i)=>i)).map(i=>`<button class="pb" data-i="${i}">${pl(P[i].k,56)}<span>${nm1(P[i])}</span></button>`).join('')}</div>`;
+  say('משפט הזיכרון יעזור לכם: האות הראשונה בכל מילה היא האות של כוכב לכת.');
+  scr.querySelector('.tray').onclick=e=>{
+    const b=e.target.closest('.pb');if(!b)return;const i=+b.dataset.i;
+    if(i===next){
+      good();add(10);b.remove();const sl=$('#sl'+i);sl.innerHTML=`${pl(P[i].k,50)}<span>${nm1(P[i])}</span>`;sl.classList.add('in');$('#mw'+i).classList.add('on');
+      say(`${nm1(P[i])}: ${P[i].t}`,'ok');next++;miss=0;
+      if(next===8){say('כל הכבוד! כל כוכבי הלכת במקום: כ-נ-א-מ-צ-ש-א-נ, בדיוק כמו במשפט.','ok');nextBtn(recall)}
+    }else{
+      bad();add(-2);miss++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');
+      say(miss===1?`לא זה. ${nm1(P[i])} נמצא במקום אחר במסלול. נסו שוב!`:`רמז: הכוכב הבא מתאים למילה "${MN[next].replace(',','')}" במשפט.`,'err');
+      if(miss>2){const h=scr.querySelector(`.pb[data-i="${next}"]`);if(h)h.classList.add('hint')}
+    }
+  };
+}
+
+function recall(){
+  step(1);const placed=Array(8).fill(null);let done=false;
+  scr.innerHTML=`<h2>שלב 2: מבחן זיכרון</h2><p class="lead">עכשיו בלי משפט ובלי רמזים! סדרו שוב את כוכבי הלכת מהשמש והחוצה. לחיצה על כוכב לכת מכניסה אותו למקום הפנוי הבא, ולחיצה על מקום מלא מוציאה אותו. כשתסיימו, לחצו "בדיקה".</p>
+  <div class="orbit"><div class="sun">השמש</div><ol class="slots" id="rs">${P.map((_,i)=>`<li></li>`).join('')}</ol></div>
+  <div class="tray" id="rt" style="margin-top:18px">${shuffle(P.map((_,i)=>i)).map(i=>`<button class="pb" data-i="${i}">${pl(P[i].k,56)}<span>${nm1(P[i])}</span></button>`).join('')}</div>
+  <button class="btn go" id="chk">בדיקה</button>`;
+  say('');
+  const draw=()=>{
+    scr.querySelectorAll('#rs li').forEach((li,s)=>{const i=placed[s];li.innerHTML=i==null?`<span class="num">${s+1}</span>`:`<button class="slotb" data-s="${s}" aria-label="הוצאת ${nm1(P[i])}">${pl(P[i].k,50)}<span>${nm1(P[i])}</span></button>`});
+    scr.querySelectorAll('#rt .pb').forEach(b=>b.hidden=placed.includes(+b.dataset.i));
+    $('#chk').disabled=placed.includes(null);
+  };
+  $('#rt').onclick=e=>{const b=e.target.closest('.pb');if(!b||done)return;const s=placed.indexOf(null);if(s<0)return;placed[s]=+b.dataset.i;tone(520,.08);draw()};
+  $('#rs').onclick=e=>{const b=e.target.closest('.slotb');if(!b||done)return;placed[+b.dataset.s]=null;draw()};
+  $('#chk').onclick=()=>{
+    done=true;let c=0;
+    scr.querySelectorAll('#rs li').forEach((li,s)=>{const ok=placed[s]===s;if(ok)c++;li.classList.add(ok?'in':'bad')});
+    add(c*10);c===8?good():bad();$('#chk').remove();
+    say(c===8?'מושלם! זכרתם את כל הסדר בעל פה.':`${c} מתוך 8 במקום הנכון (בירוק). הסדר הנכון: ${P.map(nm1).join(', ')}.`,c===8?'ok':'err');
+    nextBtn(s2);
+  };
+  draw();
+}
+
+function s2(){
+  step(2);const q=shuffle([0,1,3,4,5,6,7]);let n=0;
+  const round=()=>{
+    const p=P[q[n]];let tried=false;
+    scr.innerHTML=`<h2>שלב 3: השוק הקוסמי</h2><p class="lead">דמיינו שכדור הארץ הוא <b>עגבניית שרי</b>. איזה פרי בגודל של <b>${p.n}</b>?</p><p class="cnt">שאלה ${n+1} מתוך ${q.length}</p>
+    <div class="q2"><div class="big">${pl(p.k,140)}<b>${p.n}</b></div></div>
+    <div class="fruits">${Object.keys(FR).map(f=>`<button class="fb" data-f="${f}">${fr(f,FR[f][1])}<span>${FR[f][0]}</span></button>`).join('')}</div>`;
+    say('');
+    scr.querySelector('.fruits').onclick=e=>{
+      const b=e.target.closest('.fb');if(!b||b.disabled)return;
+      if(b.dataset.f===p.f){
+        good();add(tried?5:10);scr.querySelectorAll('.fb').forEach(x=>x.disabled=true);b.classList.add('yes');
+        say((p.k==='ven'?'נכון! נוגה רק קצת יותר קטן מכדור הארץ: 95% מהגודל שלו. ':p.r<1?`נכון! ${p.n} קטן מכדור הארץ: הקוטר שלו הוא רק ${Math.round(p.r*100)}% מהקוטר שלנו. `:`נכון! הקוטר של ${p.n} גדול פי ${p.r.toFixed(1)} מזה של כדור הארץ. `)+p.t,'ok');
+        n++;nextBtn(n<q.length?round:lineup,n<q.length?'לשאלה הבאה':'לתמונה המלאה');
+      }else{
+        bad();add(-2);tried=true;b.disabled=true;b.classList.add('no');
+        say(FR[b.dataset.f][1]<FR[p.f][1]?'קטן מדי! נסו פרי גדול יותר.':'גדול מדי! נסו פרי קטן יותר.','err');
+      }
+    };
+  };
+  round();
+}
+
+function lineup(){
+  const E=12/.645;
+  scr.innerHTML=`<h2>כולם יחד, בקנה מידה אמיתי</h2><p class="lead">כך נראים כוכבי הלכת זה ליד זה, לפי הגודל האמיתי שלהם. השמש כל כך ענקית שרק קצה קטן שלה נכנס למסך: הקוטר שלה גדול פי 10 בערך מזה של צדק. בטלפון אפשר לגלול הצידה.</p>
+  <div class="line scroll"><figure class="sunf"><div class="sunwall"><i></i></div><figcaption>השמש<small>רק הקצה שלה! פי 109 מכדור הארץ</small></figcaption></figure>
+  ${P.map(p=>`<figure>${pl(p.k,Math.round(p.r*E))}<figcaption>${p.n}<small>${rel(p)}</small></figcaption></figure>`).join('')}</div>`;
+  say('ואם כדור הארץ הוא עגבניית שרי, השמש הייתה כדור ענק ברוחב של כמעט 3 מטרים! היא גדולה פי 109 מכדור הארץ.','ok');
+  nextBtn(s3);
+}
+
+function s3(){
+  step(3);let n=0;
+  const round=()=>{
+    const a=P[n],b=P[n+1];
+    scr.innerHTML=`<h2>שלב 4: ספירת ירחים</h2><p class="lead">ל${a.n} ${mtxt(a.m)}. ול${b.n}? יותר, פחות, או אותו מספר?</p><p class="cnt">סיבוב ${n+1} מתוך 7</p>
+    <div class="duel"><div class="mc">${pl(a.k,130)}<b>${a.n}</b><span class="n">${a.m}</span></div><div class="vs">מול</div><div class="mc" id="mb">${pl(b.k,130)}<b>${b.n}</b><span class="n" id="nb">?</span></div></div>
+    <div class="ch"><button class="btn" data-v="-1">פחות ירחים</button><button class="btn ghost" data-v="0">אותו מספר של ירחים</button><button class="btn" data-v="1">יותר ירחים</button></div>`;
+    say('');
+    scr.querySelector('.ch').onclick=e=>{
+      const btn=e.target.closest('button');if(!btn)return;
+      scr.querySelectorAll('.ch button').forEach(x=>x.disabled=true);
+      const ok=+btn.dataset.v===Math.sign(b.m-a.m);
+      if(ok){good();add(10)}else bad();
+      count($('#nb'),b.m);
+      say((ok?'צדקתם! ':'לא הפעם. '+(b.k==='jup'||b.k==='ven'?'':`ל${b.n} ${mtxt(b.m)}. `))+b.mt,ok?'ok':'err');
+      n++;nextBtn(n<7?round:match,n<7?'לסיבוב הבא':'לשלב הבא');
+    };
+  };
+  round();
+}
+function count(el,to){
+  if(calm||to<3){el.textContent=to;return}
+  const t0=performance.now(),tick=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*k*(2-k));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+
+function match(){
+  step(4);let sel=null,left=8,drag=null;
+  scr.innerHTML=`<h2>שלב 5: מי הבעלים של הירחים?</h2><p class="lead">גררו כל כוכב לכת אל מספר הירחים שלו. אפשר גם ללחוץ על כוכב לכת ואחר כך על המספר.</p>
+  <div class="zones">${shuffle(P.map(p=>p.m)).map(m=>`<button class="zone" data-m="${m}"><span class="zn">${m}</span><small>${m===1?'ירח':'ירחים'}</small><span class="slot"></span></button>`).join('')}</div>
+  <div class="tray" id="mt">${shuffle(P.map((_,i)=>i)).map(i=>`<button class="pb tok" data-i="${i}">${pl(P[i].k,56)}<span>${P[i].n}</span></button>`).join('')}</div>`;
+  say('');
+  const shake=el=>{el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
+  const drop=(tok,z)=>{
+    if(!z||z.classList.contains('full'))return;
+    const p=P[+tok.dataset.i];
+    if(+z.dataset.m===p.m){
+      good();add(10);z.classList.remove('no','over');z.classList.add('full');z.disabled=true;z.querySelector('.slot').innerHTML=`${pl(p.k,44)}<span>${p.n}</span>`;tok.remove();
+      say(`נכון! ל${p.n} ${mtxt(p.m)}.`,'ok');
+      if(--left===0){say('כל הירחים מצאו את הבית שלהם!','ok');nextBtn(boss,'לשאלת הבוס')}
+    }else{bad();add(-2);shake(tok);shake(z);say(`לא. המספר ${z.dataset.m} לא שייך ל${p.n}. נסו מספר אחר.`,'err')}
+  };
+  const zoneAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('.zone')};
+  const over=z=>scr.querySelectorAll('.zone').forEach(x=>x.classList.toggle('over',x===z));
+  const pick=t=>{sel=sel===t?null:t;scr.querySelectorAll('.tok').forEach(x=>x.classList.toggle('sel',x===sel))};
+  const tray=$('#mt');
+  tray.addEventListener('pointerdown',e=>{const t=e.target.closest('.tok');if(!t)return;drag={t,x:e.clientX,y:e.clientY,g:null};try{t.setPointerCapture(e.pointerId)}catch(_){}});
+  tray.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.g=drag.t.cloneNode(true);drag.g.className='pb dragg';document.body.append(drag.g);drag.t.style.opacity='.3';pick(null)}
+    drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';over(zoneAt(e));
+  });
+  const endDrag=(e,cancel)=>{
+    if(!drag)return;const d=drag;drag=null;
+    if(d.g){d.g.remove();d.t.style.opacity='';over(null);if(!cancel)drop(d.t,zoneAt(e))}
+    else if(!cancel)pick(d.t);
+  };
+  tray.addEventListener('pointerup',e=>endDrag(e));
+  tray.addEventListener('pointercancel',e=>endDrag(e,true));
+  tray.addEventListener('click',e=>{if(e.detail!==0)return;const t=e.target.closest('.tok');if(t)pick(t)});
+  scr.querySelector('.zones').onclick=e=>{const z=e.target.closest('.zone');if(!z||!sel)return;const t=sel;pick(null);drop(t,z)};
+}
+
+function boss(){
+  step(4);
+  const ks=shuffle(['jup','sat','ura','ear']);
+  scr.innerHTML=`<h2>שאלת הבוס</h2><p class="lead">איזה כוכב לכת הוא <b>הגדול ביותר</b>, <b>החמישי מהשמש</b> ויש לו <b>יותר מ-100 ירחים</b>?</p><p class="cnt">תשובה נכונה שווה 30 נקודות</p>
+  <div class="opts">${ks.map(k=>{const p=P.find(x=>x.k===k);return `<button class="pb" data-k="${k}">${pl(k,80)}<span>${p.n}</span></button>`}).join('')}</div>`;
+  say('');
+  scr.querySelector('.opts').onclick=e=>{
+    const b=e.target.closest('.pb');if(!b||b.disabled)return;
+    scr.querySelectorAll('.opts .pb').forEach(x=>x.disabled=true);
+    if(b.dataset.k==='jup'){good();add(30);b.classList.add('in');say('מושלם! צדק הוא הגדול ביותר, החמישי מהשמש, ויש לו 115 ירחים.','ok')}
+    else{bad();b.classList.add('no');scr.querySelector('[data-k="jup"]').classList.add('hint');say('כמעט! התשובה היא צדק: הגדול ביותר, החמישי מהשמש, ויש לו 115 ירחים.','err')}
+    nextBtn(end,'לתעודה שלי');
+  };
+}
+
+function end(){
+  step(-1);
+  const st=score>=340?3:score>=250?2:1;let best=score;
+  try{best=Math.max(score,+localStorage.getItem('space-best')||0);localStorage.setItem('space-best',best)}catch(e){}
+  const words=['טוב מאוד! עוד אימון אחד ואתם בצמרת.','מצוין! אתם כמעט מוכנים לשיגור.','מדהים! אתם מוכנים לטוס לחלל.'][st-1];
+  scr.innerHTML=`<div class="cert"><p class="kick">סוכנות החלל · תעודת הסמכה</p><h2>אסטרונאוט/ית מוסמך/ת</h2>
+  <input id="nm" maxlength="30" placeholder="כתבו כאן את השם שלכם" aria-label="השם שלכם"><p class="who" id="who"></p>
+  <p class="stars" aria-label="${st} כוכבים">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p>
+  <p>ניקוד: <b>${score}</b> מתוך 410 · השיא שלכם: <b>${best}</b></p><p>${words}</p>
+  <div class="parade">${P.map(p=>pl(p.k,44)).join('')}</div></div>`;
+  say('');
+  try{$('#nm').value=localStorage.getItem('space-name')||''}catch(e){}
+  const upd=()=>{$('#who').textContent=$('#nm').value;try{localStorage.setItem('space-name',$('#nm').value)}catch(e){}};
+  $('#nm').oninput=upd;upd();
+  nextBtn(()=>{score=0;add(0);intro()},'משחק חדש');
+}
+
+$('#mute').onclick=e=>{mute=!mute;e.currentTarget.textContent=mute?'צליל: כבוי':'צליל: פועל';e.currentTarget.setAttribute('aria-pressed',mute)};
+intro();
+}
+</script>
+</body>
+</html>
